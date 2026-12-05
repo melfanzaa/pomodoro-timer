@@ -905,6 +905,48 @@ $('bEnd').addEventListener('click', finishBreak);
 $('bStart').addEventListener('click', startFocus);
 $('bQuit').addEventListener('click', enterSetup);
 
+/* ---------- Lofi music ----------
+ * A station from js/lofi.js plays under every screen until it's turned off.
+ * The choice and volume are remembered; after a reload the music comes back
+ * on the first click or key press (browsers don't let audio start on its own). */
+store.music ||= { station: 'off', last: 'late-night', vol: 60 };
+const musicEl = $('music'), musicMenu = $('musicMenu'), musicBtn = $('musicBtn');
+$('musicList').innerHTML = [['off', 'Off', ''], ...Object.entries(Lofi.STATIONS).map(([id, st]) => [id, st.name, `${st.bpm} bpm`])]
+  .map(([id, name, meta]) => `<label class="mm-opt"><input type="radio" name="lofi" value="${id}"><span class="mm-mark"></span><span class="mm-name">${name}</span><span class="mm-meta">${meta}</span></label>`).join('');
+function syncMusic() {
+  const id = store.music.station;
+  setText($('musicV'), id === 'off' ? 'Off' : Lofi.STATIONS[id].name);
+  musicEl.classList.toggle('on', Lofi.playing);
+  for (const r of document.getElementsByName('lofi')) r.checked = r.value === id;
+  $('musicVol').value = store.music.vol;
+  setText($('musicVolV'), `${pad(store.music.vol)}`);
+}
+function setStation(id) {
+  store.music.station = id;
+  if (id !== 'off') { store.music.last = id; Lofi.setVolume(store.music.vol / 100); Lofi.play(id); } else Lofi.stop();
+  save(); syncMusic();
+}
+const toggleMusic = () => setStation(store.music.station === 'off' || !Lofi.playing ? store.music.last : 'off');
+function openMusic(open) {
+  musicMenu.hidden = !open;
+  musicBtn.setAttribute('aria-expanded', String(open));
+  if (open) (document.querySelector('input[name="lofi"]:checked') || musicMenu.querySelector('input')).focus({ preventScroll: true });
+}
+musicBtn.addEventListener('click', () => openMusic(musicMenu.hidden));
+$('musicList').addEventListener('change', (e) => setStation(e.target.value));
+$('musicVol').addEventListener('input', (e) => { store.music.vol = +e.target.value; Lofi.setVolume(store.music.vol / 100); syncMusic(); });
+$('musicVol').addEventListener('change', save);
+document.addEventListener('pointerdown', (e) => { if (!musicMenu.hidden && !musicEl.contains(e.target)) openMusic(false); });
+musicMenu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); openMusic(false); musicBtn.focus(); } });
+// Resume the saved station on the first gesture after load.
+const resumeMusic = (e) => {
+  removeEventListener('pointerdown', resumeMusic, true); removeEventListener('keydown', resumeMusic, true);
+  if (e.type === 'keydown' && /^m$/i.test(e.key)) return; // M itself toggles
+  if (store.music.station !== 'off' && !Lofi.playing) { Lofi.setVolume(store.music.vol / 100); Lofi.play(store.music.station); syncMusic(); }
+};
+addEventListener('pointerdown', resumeMusic, true); addEventListener('keydown', resumeMusic, true);
+syncMusic();
+
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || modal.open) return;
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
@@ -914,6 +956,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     selectCard(cardIndex() + (e.key === 'ArrowRight' ? 1 : -1));
   }
+  else if (e.key === 'm' || e.key === 'M') toggleMusic();
   else if ((e.key === 'b' || e.key === 'B') && S.screen === 'focus') startBreak();
   else if ((e.key === 'n' || e.key === 'N') && S.screen === 'break') nextStretch();
   else if (e.key === 'Enter' && S.screen === 'break' && S.done && e.target.tagName !== 'BUTTON') startFocus();

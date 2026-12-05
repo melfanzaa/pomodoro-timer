@@ -17,6 +17,20 @@
     <span class="cell hide-narrow"><span class="k" id="cellAk">Sessions today</span><span class="v" id="cellAv">0</span></span>
     <span class="cell hide-narrow"><span class="k" id="cellBk">Rhythm</span><span class="v" id="cellBv">—</span></span>
     <span class="fill hide-narrow" aria-hidden="true"></span>
+    <!-- Lofi music: generated live (js/lofi.js), picked from a small window. -->
+    <div class="cell music" id="music">
+      <button type="button" class="music-btn" id="musicBtn" aria-haspopup="true" aria-expanded="false" aria-controls="musicMenu" title="Lofi music (M)">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="k">Lofi</span><span class="v" id="musicV">Off</span>
+      </button>
+      <div class="music-menu" id="musicMenu" hidden>
+        <span class="rc-bar" aria-hidden="true"><span class="rc-path">~/lofi</span><span class="mm-x"></span></span>
+        <div class="mm-body">
+          <div class="mm-list" id="musicList" role="radiogroup" aria-label="Lofi station"></div>
+          <label class="mm-vol"><span class="k">Vol</span><input type="range" id="musicVol" min="0" max="100" step="1" aria-label="Music volume"><span class="v" id="musicVolV"></span></label>
+          <p class="mm-note">Made live in your browser, never the same twice. <kbd>M</kbd> play / stop</p>
+        </div>
+      </div>
+    </div>
     <span class="cell"><span class="k">Local</span><span class="v" id="clock">--:--</span></span>
   </header>
 
@@ -247,6 +261,7 @@
 <script src="js/planner.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/standcheck.js"></script>
+<script src="js/lofi.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

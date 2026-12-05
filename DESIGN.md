@@ -313,6 +313,28 @@ left out of the forest band. Reduced motion: still, cat sitting.
 - `prefers-reduced-motion`: the figure holds the peak pose, still; the cue
   and countdown keep working.
 
+## Lofi music (optional)
+
+- Background music the user picks from the top bar: a `LOFI <station>` cell
+  with four tiny level bars (grey and still when off, orange and moving while
+  it plays). It opens a small terminal window like the rhythm cards (orange
+  frame, window dots, `~/lofi`): stations as a `[ ] / [x]` list with their
+  tempo, a 1px volume slider with a square orange thumb, a note. `M` plays /
+  stops from anywhere. On phones the cell is just the level bars.
+- Stations: **Off**, **Late night** (72 bpm, Dm9 / G13 / Cmaj9 / A7),
+  **Rainy window** (64 bpm, softer drums, rain), **Coffee shop** (84 bpm,
+  brighter).
+- Generated live with Web Audio (`js/lofi.js`), so there are no audio files,
+  no streams and nothing to license, and it never loops the same way twice:
+  electric-piano chords strummed a little, a round bass, a swung and
+  humanised kick / snare / hat kit (the drums sit out every 8th bar), the odd
+  melody note through a dark tape delay, vinyl crackle, a slow tape wobble on
+  the pitch and a warm low-pass on everything. Fades in and out; switching
+  station changes on the next bar.
+- It plays under every screen until turned off. Station and volume are
+  saved (`pomo.v1` → `music`); after a reload the music comes back on the
+  first click or key press, because browsers don't let audio start on its own.
+
 ## Motion in the UI
 
 - No entrance animations on text. The countdown updates once per second with
@@ -326,7 +348,7 @@ left out of the forest band. Reduced motion: still, cat sitting.
 - `css/app.css` — tokens and styles.
 - `js/stretches.js` — stretch library (also read by the server, so the catalog
   Claude sees is the same one the coach draws) · `js/planner.js` — local planner ·
-  `js/coach.js` — robot drawing + animation · `js/app.js` — flow, timers,
+  `js/coach.js` — robot drawing + animation · `js/lofi.js` — generated lofi music · `js/app.js` — flow, timers,
   storage (`localStorage` key `pomo.v1`).
 - `?speed=N` in the URL runs the timers N× faster, for testing. The top bar
   then shows "Test speed N×" in orange, so test mode is never mistaken for real time.

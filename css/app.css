@@ -219,8 +219,6 @@ kbd {
 
 .rc-body { display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 20px; }
 .rc-top { display: flex; justify-content: space-between; align-items: center; min-height: 24px; }
-.rc-idx { font-size: 12px; letter-spacing: 0.08em; color: var(--dim); }
-.rc-idx::before { content: "#"; }
 .rcard .nums { font-size: 44px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 0.12em; white-space: nowrap; }
 .rcard .nums i { font-style: normal; color: var(--dim); }
 .rcard .nums small { font-size: 13px; color: var(--dim); letter-spacing: 0.08em; margin-left: 6px; }

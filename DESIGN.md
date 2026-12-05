@@ -83,7 +83,7 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
   - returning: the rhythm used last time.
   Options are **cards in a sideways strip** (a radio group): each card is a
   terminal window — a title bar with three window dots on the left, the
-  path centred (`~/rhythm/classic`) and a `[ ]` / `[x]` mark on the right, then index, the numbers, a focus:break bar drawn in
+  path centred (`~/rhythm/classic`) and a `[ ]` / `[x]` mark on the right, then the numbers, a focus:break bar drawn in
   block characters (grey focus, orange break), name and use. Cards are
   320 px (min(300px, 78vw) on phones) and snap to the centre. The card in
   the middle is the selected one: swipe (touch / trackpad), drag (mouse),

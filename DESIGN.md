@@ -110,6 +110,16 @@ lifting the characters under it towards `#e8e8e8` with a soft edge. Cards and
 panels keep a solid background so the field never shows through them. The
 field brightens a little around the pointer, dims further
 on the break screen, and is a single still frame under reduced motion.
+
+**Forest (setup screen only).** In the empty space between the setup content
+and the bottom bar, the same grid draws a row of ASCII pines (`^`, `/^\`,
+`//^\\`, trunk `|`; greys `#3a3a3a`–`#454545`), a ground line of `. , ' "`,
+and a cat (`/\_/\ ( o.o)`, `#a8a8a8`) that walks between the trees, sits,
+blinks, flicks its tail and sometimes pounces at a firefly (`*` in the
+orange accent; a few more blink among the trees). The pines shrink to fit
+the free rows; with fewer than 4 free rows (short windows, phones) the
+forest is not drawn, so it never sits behind text or buttons. The field is
+left out of the forest band. Reduced motion: still, cat sitting.
 - **02 Focus** — one giant countdown (`clamp(96px, 21vw, 380px)`), a 1px
   progress line, and a preview of the next break's plan with the coach's
   reason. Controls: Pause (Space), Break now (B), End session. Paused dims

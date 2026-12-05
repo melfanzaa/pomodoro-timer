@@ -6,6 +6,8 @@
  *   screen to another and lighting up the characters they pass over.
  * - Near the pointer the field brightens a little, so it feels alive.
  * - Very low contrast: text on top always reads first.
+ * - On the setup screen, an ASCII forest with a cat runs along the bottom
+ *   (js/forest.js); the field is left out of that band so it reads cleanly.
  * - prefers-reduced-motion: one still frame. Hidden tab: no drawing.
  */
 (() => {
@@ -65,9 +67,11 @@
     if (animate) moveSpots(t);
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     const n = CHARS.length - 1;
+    const forest = typeof AsciiForest !== 'undefined' ? AsciiForest.frame(t, cols, CELL, !animate) : null;
     // Batch by shade: one fillStyle change per shade, not per cell.
     const buckets = SHADES.map(() => []);
-    for (let y = 0; y < rows; y++) {
+    const fieldRows = forest ? forest.top : rows; // keep the field out of the forest band
+    for (let y = 0; y < fieldRows; y++) {
       for (let x = 0; x < cols; x++) {
         let v = Math.sin(x * 0.07 + t * 0.35)
           + Math.sin(y * 0.11 - t * 0.27)
@@ -96,6 +100,14 @@
       ctx.fillStyle = SHADES[si];
       for (let i = 0; i < b.length; i += 3) ctx.fillText(CHARS[b[i + 2]], b[i] * CELL, b[i + 1] * CELL);
     });
+    if (forest) {
+      const byColour = new Map();
+      for (const c of forest.cells) (byColour.get(c[3]) || byColour.set(c[3], []).get(c[3])).push(c);
+      for (const [colour, list] of byColour) {
+        ctx.fillStyle = colour;
+        for (const [x, y, ch] of list) ctx.fillText(ch, x * CELL, y * CELL);
+      }
+    }
   }
 
   let last = 0;

@@ -71,7 +71,13 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
 
 - **01 Setup** — pick a focus / break rhythm. Three presets
   (`25/5 Classic`, `50/10 Deep work`, `90/20 Flow`) plus **Custom** (focus
-  typed as mm:ss, focus 00:10–180:00, break 00:10–60:00, validated inline). One preset
+  typed as mm:ss, focus 00:10–180:00, break 00:10–60:00). The Custom card
+  only shows its lengths; clicking it (or Enter on it) opens a **modal** —
+  one more terminal window with coloured dots and an orange frame on a dark
+  scrim — with two mm:ss fields, Cancel and Save (↵). Invalid values are
+  flagged in orange inside the modal; Esc, Cancel or a click outside closes
+  it without changes. Swiping onto the Custom card selects it without
+  opening the modal. One preset
   carries a `SUGGESTED` tag and a one-line reason:
   - first visit: by time of day (morning → 50/10, afternoon/evening → 25/5);
   - returning: the rhythm used last time.

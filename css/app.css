@@ -237,15 +237,43 @@ kbd {
 .rc-ratio b { font-weight: normal; color: #5a5a5a; }
 .rc-ratio em { font-style: normal; color: var(--accent); }
 
-/* Custom lengths are typed as mm:ss, like the countdown they become. */
-.rcard input.clock {
-  width: 5.2ch; font: inherit; font-size: 34px; color: var(--fg);
-  background: transparent; border: 0; border-bottom: 1px solid var(--line-2);
-  text-align: right; cursor: text;
+/* Custom card: lengths shown as mm:ss, edited in the modal below. */
+.rcard .nums b { font-weight: normal; font-size: 34px; }
+.rc-edit { color: var(--accent); white-space: nowrap; }
+
+/* Custom rhythm modal: one more terminal window, always "active" (coloured
+   dots, orange frame), on a dark scrim. */
+.modal {
+  padding: 0; margin: auto; border: 1px solid var(--accent);
+  background: var(--card); color: var(--fg); font-family: var(--mono);
+  width: min(440px, calc(100vw - 32px)); max-width: none;
 }
-.rcard input.clock::placeholder { color: var(--line-2); }
-.rcard input.clock:focus { outline: none; border-bottom-color: var(--accent); }
-.rcard input.clock[aria-invalid="true"] { border-bottom-color: var(--accent); color: var(--accent); }
+.modal::backdrop { background: rgba(11, 11, 11, 0.82); }
+.modal[open] { animation: modal-in 160ms var(--ease-out); }
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .modal[open] { animation: none; } }
+.modal .rc-bar { color: var(--fg); border-bottom-color: var(--accent); }
+.modal .rc-bar::before { --d1: #ff5f57; --d2: #febc2e; --d3: #28c840; }
+.modal-x {
+  flex: none; width: 46px; text-align: right; padding: 0;
+  background: none; border: 0; color: var(--dim); font: inherit; cursor: pointer;
+}
+.modal-x:hover, .modal-x:focus-visible { color: var(--fg); outline: none; }
+.modal-body { display: flex; flex-direction: column; gap: 18px; padding: 22px 20px 20px; }
+.modal-fields { display: flex; align-items: flex-end; gap: 14px; }
+.modal-fields > i { font-style: normal; color: var(--dim); font-size: 40px; line-height: 1.3; }
+.mfield { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.modal input.clock {
+  width: 100%; font: inherit; font-size: 40px; letter-spacing: -0.02em; color: var(--fg);
+  background: transparent; border: 0; border-bottom: 1px solid var(--line-2);
+  padding: 2px 0 6px; border-radius: 0; font-variant-numeric: tabular-nums;
+}
+.modal input.clock::placeholder { color: var(--line-2); }
+.modal input.clock:focus { outline: none; border-bottom-color: var(--accent); }
+.modal input.clock[aria-invalid="true"] { border-bottom-color: var(--accent); color: var(--accent); }
+.modal .hint { color: var(--dim); font-size: 13px; line-height: 1.5; }
+.modal .field-error:empty { display: none; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* Stand-up check toggle: same square box as the rhythm rows. */
 .check {

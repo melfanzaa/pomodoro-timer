@@ -229,6 +229,8 @@ function syncCards() {
   setText($('cardCount'), `${String(i + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`);
   $('prevCard').disabled = i === 0;
   $('nextCard').disabled = i === cards.length - 1;
+  setText($('cFocusView'), $('cFocus').value);
+  setText($('cBreakView'), $('cBreak').value);
   cards.forEach((c) => {
     const bar = c.querySelector('.rc-ratio');
     let f = Number(bar.dataset.f) * 60, b = Number(bar.dataset.b) * 60;
@@ -281,15 +283,60 @@ $('nextCard').addEventListener('click', () => selectCard(cardIndex() + 1));
 
 $('setupForm').addEventListener('change', updatePreview);
 $('setupForm').addEventListener('input', updatePreview);
-for (const id of ['cFocus', 'cBreak']) {
-  $(id).addEventListener('focus', () => { document.querySelector('input[value="custom"]').checked = true; updatePreview(); });
+/* ---------- Custom rhythm modal ----------
+ * The Custom card shows its lengths; clicking it opens a small terminal
+ * window to type them as mm:ss. Saved values go into the hidden #cFocus /
+ * #cBreak fields that readRhythm() reads. */
+const modal = $('customModal');
+const customCard = $('cFocus').closest('.rcard');
+function openCustom() {
+  if (modal.open) return;
+  document.querySelector('input[name="rhythm"][value="custom"]').checked = true;
+  updatePreview();
+  centerCard(cardIndex());
+  $('mFocus').value = $('cFocus').value; $('mBreak').value = $('cBreak').value;
+  for (const id of ['mFocus', 'mBreak']) $(id).removeAttribute('aria-invalid');
+  setText($('mError'), '');
+  modal.showModal();
+  $('mFocus').select();
+}
+const closeCustom = () => modal.close();
+customCard.addEventListener('click', (e) => {
+  if (e.target.matches('input')) return; // the label's follow-up click on its radio
+  openCustom();
+});
+customCard.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.name === 'rhythm') { e.preventDefault(); openCustom(); }
+});
+$('cmClose').addEventListener('click', closeCustom);
+$('cmCancel').addEventListener('click', closeCustom);
+modal.addEventListener('click', (e) => { if (e.target === modal) closeCustom(); }); // backdrop
+for (const id of ['mFocus', 'mBreak']) {
+  $(id).addEventListener('input', () => { $(id).removeAttribute('aria-invalid'); setText($('mError'), ''); });
   // Tidy what was typed into mm:ss once the field is left ("5" -> 05:00).
   $(id).addEventListener('blur', () => { const v = parseClock($(id).value); if (v > 0) $(id).value = clock(v); });
 }
+$('customForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = parseClock($('mFocus').value), b = parseClock($('mBreak').value);
+  const inRange = (v, [lo, hi]) => v >= lo && v <= hi;
+  const fOk = inRange(f, LIMITS.focus), bOk = inRange(b, LIMITS.brk);
+  $('mFocus').setAttribute('aria-invalid', String(!fOk));
+  $('mBreak').setAttribute('aria-invalid', String(!bOk));
+  if (!fOk || !bOk) {
+    setText($('mError'), !fOk ? `Focus must be mm:ss between ${clock(LIMITS.focus[0])} and ${clock(LIMITS.focus[1])}.`
+      : `Break must be mm:ss between ${clock(LIMITS.brk[0])} and ${clock(LIMITS.brk[1])}.`);
+    (fOk ? $('mBreak') : $('mFocus')).focus();
+    return;
+  }
+  $('cFocus').value = clock(f); $('cBreak').value = clock(b);
+  modal.close();
+  updatePreview();
+});
 $('setupForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const r = readRhythm();
-  if (!r.ok) { (r.fOk ? $('cBreak') : $('cFocus')).focus(); return; }
+  if (!r.ok) { openCustom(); return; }
   // Lengths are kept in minutes internally; seconds become fractions of a minute.
   S.rhythmId = r.id; S.focusMin = r.focusSec / 60; S.breakMin = r.brkSec / 60; S.session = 0;
   store.rhythm = r.id === 'custom'
@@ -656,7 +703,7 @@ $('bStart').addEventListener('click', startFocus);
 $('bQuit').addEventListener('click', enterSetup);
 
 document.addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || modal.open) return;
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
   if (e.key === ' ' && !typing && e.target.tagName !== 'BUTTON') { e.preventDefault(); togglePause(); }
   else if (typing) return;

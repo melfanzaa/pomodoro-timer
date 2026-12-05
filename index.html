@@ -74,10 +74,11 @@
           <span class="rc-bar" aria-hidden="true"><span class="rc-path">~/rhythm/custom</span><span class="rc-mark"></span></span>
           <span class="rc-body">
             <span class="rc-top"><span class="rc-idx">04</span><span class="tag" data-tag="custom" hidden>Suggested</span></span>
-            <span class="nums"><input type="text" class="clock" id="cFocus" value="40:00" placeholder="mm:ss" maxlength="6" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Custom focus length, minutes and seconds" aria-describedby="clockHint"><i>/</i><input type="text" class="clock" id="cBreak" value="08:00" placeholder="mm:ss" maxlength="6" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Custom break length, minutes and seconds" aria-describedby="clockHint"></span>
+            <span class="nums"><b id="cFocusView">40:00</b><i>/</i><b id="cBreakView">08:00</b></span>
+            <input type="hidden" id="cFocus" value="40:00"><input type="hidden" id="cBreak" value="08:00">
             <span class="rc-ratio" data-f="40" data-b="8" aria-hidden="true"></span>
             <span class="o-name">Custom</span>
-            <span class="o-desc" id="clockHint">mm:ss · 05:00 is 5 min, 00:30 is 30 sec</span>
+            <span class="o-desc">Your own lengths, mm:ss <span class="rc-edit">[ edit ]</span></span>
           </span>
         </label>
       </div>
@@ -103,6 +104,27 @@
       </div>
     </form>
   </main>
+
+  <!-- Custom rhythm editor: opens when the Custom card is clicked. -->
+  <dialog class="modal" id="customModal" aria-labelledby="cmTitle">
+    <form class="modal-win" id="customForm" novalidate>
+      <div class="rc-bar"><span class="rc-path" id="cmTitle">~/rhythm/custom</span><button class="modal-x" type="button" id="cmClose" aria-label="Close">esc</button></div>
+      <div class="modal-body">
+        <span class="label">Set your own rhythm · mm:ss</span>
+        <div class="modal-fields">
+          <label class="mfield"><span class="label">Focus</span><input type="text" class="clock" id="mFocus" placeholder="25:00" maxlength="6" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mHint"></label>
+          <i aria-hidden="true">/</i>
+          <label class="mfield"><span class="label">Break</span><input type="text" class="clock" id="mBreak" placeholder="05:00" maxlength="6" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mHint"></label>
+        </div>
+        <p class="hint" id="mHint">05:00 is 5 min, 00:30 is 30 sec. Focus 00:10–180:00, break 00:10–60:00.</p>
+        <p class="field-error" id="mError" role="alert"></p>
+        <div class="modal-actions">
+          <button class="btn ghost" type="button" id="cmCancel">Cancel</button>
+          <button class="btn primary" type="submit">Save <kbd>↵</kbd></button>
+        </div>
+      </div>
+    </form>
+  </dialog>
 
   <!-- 02 Focus -->
   <main class="view focus" id="focus" hidden>

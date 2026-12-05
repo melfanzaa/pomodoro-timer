@@ -218,9 +218,10 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
   then shows "Test speed N×" in orange, so test mode is never mistaken for real time.
 - Timers follow real elapsed time and keep running in a background tab
   (a 1 s interval takes over when requestAnimationFrame stops).
-- Custom rhythm has a Min / Sec switch (square 1px cells, active = orange fill).
-  Minutes: focus 5–180, break 1–60. Seconds, for trying the app out: 10–3600
-  each. Switching converts what is typed (5 min → 300 sec); each field shows
-  its unit; the choice is remembered with the rhythm.
+- Custom rhythm is typed as mm:ss, the same format as the countdown it
+  becomes: 05:00 is five minutes, 00:30 is thirty seconds. "." works as the
+  separator (phone number pads have no colon); digits alone read like a
+  clock ("5" → 05:00, "0030" → 00:30) and are tidied to mm:ss on blur.
+  Focus 00:10–180:00, break 00:10–60:00. No unit switch.
 - `server.mjs` — serves `index.html`, `css/`, `js/` on 127.0.0.1:5178 and
   `POST /api/plan`. `npm start`; see README.md.

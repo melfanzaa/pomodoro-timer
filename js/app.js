@@ -95,11 +95,18 @@ function show(screen) {
 }
 
 /* ---------- 01 Setup ---------- */
+// Saved custom rhythm in seconds; older saves held whole minutes (or a unit).
+function customSecs(r) {
+  if (r.focusSec) return [r.focusSec, r.brkSec];
+  const mul = r.unit === 'sec' ? 1 : 60;
+  return [r.focus * mul, r.brk * mul];
+}
+
 function suggestion() {
   if (store.rhythm) {
     const r = store.rhythm;
     const label = r.id === 'custom'
-      ? `${r.focus} / ${r.brk}${r.unit === 'sec' ? ' sec' : ''}`
+      ? `${clock(customSecs(r)[0])} / ${clock(customSecs(r)[1])}`
       : `${r.focus} / ${r.brk} ${RHYTHMS[r.id].name.toLowerCase()}`;
     return { id: r.id, why: `you used ${label} last time` };
   }
@@ -109,37 +116,37 @@ function suggestion() {
   return { id: '25-5', why: 'later in the day, keep blocks short' };
 }
 
-// Custom lengths can be typed in minutes (real use) or seconds (to try the app out).
-const UNITS = {
-  min: { mul: 60, focus: [5, 180], brk: [1, 60], word: 'minutes', short: 'min' },
-  sec: { mul: 1, focus: [10, 3600], brk: [10, 3600], word: 'seconds', short: 'sec' },
-};
-let unit = 'min';
-function setUnit(u) {
-  unit = u;
-  const U = UNITS[u];
-  document.querySelectorAll('.unit').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.unit === u)));
-  document.querySelectorAll('.unit-label').forEach(s => setText(s, U.short));
-  setText($('unitHint'), `focus ${U.focus[0]}–${U.focus[1]} · break ${U.brk[0]}–${U.brk[1]}`);
-  for (const [id, [lo, hi]] of [['cFocus', U.focus], ['cBreak', U.brk]]) { $(id).min = lo; $(id).max = hi; }
+// Custom lengths are typed as mm:ss, the same format as the countdown:
+// 05:00 is five minutes, 00:30 is thirty seconds. Phones' number pads often
+// have no colon, so "." works too, and digits alone are read like a clock
+// face: "5" or "25" are minutes, "500" is 05:00, "0030" is 00:30.
+const LIMITS = { focus: [10, 180 * 60], brk: [10, 60 * 60] };
+const clock = (sec) => `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`;
+function parseClock(str) {
+  const t = String(str).trim();
+  let m, s;
+  if (/^\d{1,3}[:.]\d{1,2}$/.test(t)) [m, s] = t.split(/[:.]/).map(Number);
+  else if (/^\d{1,2}$/.test(t)) [m, s] = [Number(t), 0];
+  else if (/^\d{3,5}$/.test(t)) [m, s] = [Number(t.slice(0, -2)), Number(t.slice(-2))];
+  else return NaN;
+  return s < 60 ? m * 60 + s : NaN;
 }
 
 function readRhythm() {
   const id = document.querySelector('input[name="rhythm"]:checked')?.value || '25-5';
   if (id !== 'custom') {
     const R = RHYTHMS[id];
-    return { id, focus: R.focus, brk: R.brk, unit: 'min', focusSec: R.focus * 60, brkSec: R.brk * 60, ok: true };
+    return { id, focusSec: R.focus * 60, brkSec: R.brk * 60, ok: true };
   }
-  const U = UNITS[unit];
-  const f = Number($('cFocus').value), b = Number($('cBreak').value);
-  const inRange = (v, [lo, hi]) => Number.isInteger(v) && v >= lo && v <= hi;
-  const fOk = inRange(f, U.focus), bOk = inRange(b, U.brk);
+  const f = parseClock($('cFocus').value), b = parseClock($('cBreak').value);
+  const inRange = (v, [lo, hi]) => v >= lo && v <= hi; // NaN fails both
+  const fOk = inRange(f, LIMITS.focus), bOk = inRange(b, LIMITS.brk);
   $('cFocus').setAttribute('aria-invalid', String(!fOk));
   $('cBreak').setAttribute('aria-invalid', String(!bOk));
-  const msg = !fOk ? `Focus must be a whole number from ${U.focus[0]} to ${U.focus[1]} ${U.word}.`
-    : !bOk ? `Break must be a whole number from ${U.brk[0]} to ${U.brk[1]} ${U.word}.` : '';
+  const msg = !fOk ? `Focus must be mm:ss between ${clock(LIMITS.focus[0])} and ${clock(LIMITS.focus[1])}.`
+    : !bOk ? `Break must be mm:ss between ${clock(LIMITS.brk[0])} and ${clock(LIMITS.brk[1])}.` : '';
   setText($('customError'), msg);
-  return { id, focus: f, brk: b, unit, focusSec: f * U.mul, brkSec: b * U.mul, fOk, ok: fOk && bOk };
+  return { id, focusSec: f, brkSec: b, fOk, ok: fOk && bOk };
 }
 
 function updatePreview() {
@@ -148,7 +155,7 @@ function updatePreview() {
   if (!r.ok) { setText($('planPreview'), ''); return; }
   const n = Math.max(1, Math.min(6, Math.round(r.brkSec / 75)));
   setText($('planPreview'), `Every ${fmtShort(r.brkSec)} break: the coach plans ${n} stretch${n > 1 ? 'es' : ''}, different each time.`);
-  setText($('cellBv'), `${r.focus}/${r.brk}${r.unit === 'sec' ? 's' : ''}`);
+  setText($('cellBv'), r.id === 'custom' ? `${clock(r.focusSec)}/${clock(r.brkSec)}` : r.id.replace('-', '/'));
 }
 
 function enterSetup() {
@@ -158,8 +165,10 @@ function enterSetup() {
   const sug = suggestion();
   document.querySelectorAll('.tag').forEach(t => { t.hidden = t.dataset.tag !== sug.id; });
   $('suggestNote').innerHTML = `Suggested: ${sug.id === 'custom' ? 'custom' : sug.id.replace('-', ' / ')} <span>— ${sug.why}.</span>`;
-  setUnit(store.rhythm?.id === 'custom' && store.rhythm.unit === 'sec' ? 'sec' : 'min');
-  if (store.rhythm?.id === 'custom') { $('cFocus').value = store.rhythm.focus; $('cBreak').value = store.rhythm.brk; }
+  if (store.rhythm?.id === 'custom') {
+    const [f, b] = customSecs(store.rhythm);
+    $('cFocus').value = clock(f); $('cBreak').value = clock(b);
+  }
   const radio = document.querySelector(`input[name="rhythm"][value="${sug.id}"]`);
   if (radio) radio.checked = true;
   setBar('Pomodoro · Setup', ['Sessions today', pad(store.days[today()] || 0)], ['Rhythm', '—']);
@@ -170,24 +179,10 @@ function enterSetup() {
 
 $('setupForm').addEventListener('change', updatePreview);
 $('setupForm').addEventListener('input', updatePreview);
-document.querySelectorAll('.unit').forEach(b => b.addEventListener('click', () => {
-  document.querySelector('input[value="custom"]').checked = true;
-  const to = b.dataset.unit;
-  if (to !== unit) {
-    // Convert what's typed, so 5 min becomes 300 sec rather than an error.
-    const from = UNITS[unit], T = UNITS[to];
-    for (const [id, range] of [['cFocus', T.focus], ['cBreak', T.brk]]) {
-      const v = Number($(id).value);
-      if (Number.isFinite(v) && v > 0) {
-        $(id).value = Math.min(range[1], Math.max(range[0], Math.round(v * from.mul / T.mul)));
-      }
-    }
-  }
-  setUnit(to);
-  updatePreview();
-}));
 for (const id of ['cFocus', 'cBreak']) {
   $(id).addEventListener('focus', () => { document.querySelector('input[value="custom"]').checked = true; updatePreview(); });
+  // Tidy what was typed into mm:ss once the field is left ("5" -> 05:00).
+  $(id).addEventListener('blur', () => { const v = parseClock($(id).value); if (v > 0) $(id).value = clock(v); });
 }
 $('setupForm').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -195,7 +190,10 @@ $('setupForm').addEventListener('submit', (e) => {
   if (!r.ok) { (r.fOk ? $('cBreak') : $('cFocus')).focus(); return; }
   // Lengths are kept in minutes internally; seconds become fractions of a minute.
   S.rhythmId = r.id; S.focusMin = r.focusSec / 60; S.breakMin = r.brkSec / 60; S.session = 0;
-  store.rhythm = { id: r.id, focus: r.focus, brk: r.brk, unit: r.unit }; save();
+  store.rhythm = r.id === 'custom'
+    ? { id: r.id, focusSec: r.focusSec, brkSec: r.brkSec }
+    : { id: r.id, focus: RHYTHMS[r.id].focus, brk: RHYTHMS[r.id].brk };
+  save();
   startFocus();
 });
 

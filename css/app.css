@@ -170,7 +170,6 @@ kbd {
 .opt .nums { font-size: clamp(30px, 3vw, 48px); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 0.15em; }
 .opt .nums i { font-style: normal; color: var(--dim); }
 .opt .nums small { font-size: 13px; color: var(--dim); letter-spacing: 0.08em; margin-left: 6px; }
-.opt .nums small + i { margin-left: 0.35em; }
 .opt .o-name { text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; }
 .opt .o-desc { color: var(--dim); font-size: 14px; }
 .opt .tag {
@@ -179,30 +178,17 @@ kbd {
 }
 .opt:not(:has(input[type="radio"]:checked)) .o-name,
 .opt:not(:has(input[type="radio"]:checked)) .nums { color: #bdbdbd; }
-.opt input[type="number"] {
-  width: 2.6ch;
+/* Custom lengths are typed as mm:ss, like the countdown they become. */
+.opt input.clock {
+  width: 5.2ch;
   font: inherit; color: var(--fg);
   background: transparent;
   border: 0; border-bottom: 1px solid var(--line-2);
   text-align: right;
-  -moz-appearance: textfield;
 }
-.opt input[type="number"]::-webkit-inner-spin-button,
-.opt input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.opt input[type="number"]:focus { outline: none; border-bottom-color: var(--accent); }
-/* Min / Sec switch for the custom row: two square 1px cells, the active one orange. */
-.opt .o-desc:has(.units) { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.units { display: inline-flex; }
-.unit {
-  font: inherit; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--dim); background: transparent; cursor: pointer;
-  border: 1px solid var(--line-2); padding: 6px 10px; min-height: 32px;
-}
-.unit + .unit { border-left: 0; }
-.unit[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
-.unit:focus-visible { outline: 1px solid var(--fg); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .unit[aria-pressed="false"]:hover { color: var(--fg); } }
-.opt input[type="number"][aria-invalid="true"] { border-bottom-color: var(--accent); color: var(--accent); }
+.opt input.clock::placeholder { color: var(--line-2); }
+.opt input.clock:focus { outline: none; border-bottom-color: var(--accent); }
+.opt input.clock[aria-invalid="true"] { border-bottom-color: var(--accent); color: var(--accent); }
 .field-error { color: var(--accent); font-size: 13px; letter-spacing: 0.04em; min-height: 1em; }
 
 .setup-foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }

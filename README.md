@@ -42,6 +42,6 @@ the local rule-based planner.
   the API can answer with a fallback model instead of failing.
 - One call per focus session, made when focus starts.
 - The key never reaches the browser; only `server.mjs` talks to the API.
-- Just trying it out? Pick Custom, switch to **Sec**, and set e.g. 20 / 30.
+- Just trying it out? Pick Custom and type e.g. `00:20` / `00:30` (mm:ss).
 - `?speed=60` in the URL runs the timers 60× faster, for testing.
 - Design rules: DESIGN.md.

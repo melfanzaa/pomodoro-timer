@@ -128,9 +128,15 @@ left out of the forest band. Reduced motion: still, cat sitting.
   the middle. Progress: the tonearm travels from the outer groove to the
   label over the session, and an orange arc fills the rim clockwise from
   12 o'clock. Paused: the disc stops and the countdown dims. Reduced
-  motion: no spin. Beside it: the session label, the next break's plan (a
-  header row `Next break / 5 min` · source on the right, then one stretch
-  per row: `01  NAME ... 01:15`, split by 1px rules) with the coach's reason, and Pause (Space), Break now (B), End session. No
+  motion: no spin. Beside it: the session label, the next break's plan
+  printed as a **paper receipt** — the one realistic object in the UI:
+  off-white thermal paper (`#efebe3`, faint grain), dark ink, header
+  `POMODORO COACH / BREAK PLAN`, session and time, one stretch per row
+  (`01  NAME ... 01:15`), TOTAL, the coach's reason, planner, a barcode and
+  `STAND UP / STRETCH / COME BACK`. A printer cut along the top, a ragged hand
+  tear along the bottom (clip-path, fixed per session), two folds (dark
+  valley + lit ridge, middle panel a touch darker), tilted −1.2°, soft drop
+  shadow. Below it: Pause (Space), Break now (B), End session. No
   coach animation here: focus time stays calm.
 - **03 Break** — starts automatically when focus ends (two-tone beep). The
   three-column break layout, one stretch at a time from the coach's plan; the

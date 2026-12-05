@@ -417,7 +417,9 @@ const SOURCE_TEXT = {
 };
 function showPlan() {
   const p = S.plan;
-  setText($('fNextLabel'), `Next break / ${fmtShort(S.breakMin * 60)}`);
+  setText($('fNextLabel'), `Session ${pad(S.session)} / break`);
+  setText($('fRcptTime'), new Date().toTimeString().slice(0, 5));
+  setText($('fRcptTotal'), mmss(p.items.reduce((a, it) => a + it.dur, 0)));
   setText($('fSource'), SOURCE_TEXT[p.source]);
   // One stretch per row: number, name, length.
   const list = $('fNext');
@@ -428,8 +430,27 @@ function showPlan() {
     }
     return li;
   }));
+  tearReceipt();
   setText($('fWhy'), p.source === 'local' && p.offline ? `${p.note} · ${p.offline}` : p.note);
 }
+
+/* Receipt edges: a clean printer cut along the top (small even teeth) and a
+ * ragged hand tear along the bottom. Built as a clip-path in px from the
+ * receipt's size, with a fixed seed per session so the tear doesn't jitter. */
+function tearReceipt() {
+  const el = $('receipt');
+  const w = el.offsetWidth, h = el.offsetHeight;
+  if (!w || !h) return;
+  let seed = 977 + S.session * 131;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const pts = [];
+  for (let x = 0, i = 0; x <= w; x += 6, i++) pts.push(`${Math.min(x, w)}px ${i % 2 ? 0 : 4}px`);
+  pts.push(`${w}px ${h - 10}px`);
+  for (let x = w; x >= 0; x -= 5 + rand() * 9) pts.push(`${x.toFixed(1)}px ${(h - 1 - rand() * 11).toFixed(1)}px`);
+  pts.push(`0px ${h - 6}px`);
+  el.style.clipPath = `polygon(${pts.join(', ')})`;
+}
+addEventListener('resize', () => { if (S.screen === 'focus') tearReceipt(); });
 
 // Served by server.mjs: ask Claude for the plan. From file:// there is no server: stay local.
 async function requestClaudePlan() {

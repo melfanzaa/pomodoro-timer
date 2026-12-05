@@ -151,10 +151,22 @@
       <div class="focus-side">
       <span class="label" id="fLabel">Focus / Session 01</span>
       <div class="focus-meta">
-        <div class="next-block">
-          <div class="next-head"><span class="label" id="fNextLabel">Next break</span><span class="label" id="fSource"></span></div>
-          <ol class="next-list" id="fNext"></ol>
-          <p class="why" id="fWhy"></p>
+        <!-- The next break, printed as a till receipt: thermal paper with a
+             torn bottom edge and a fold. Edges are cut by app.js (tearReceipt). -->
+        <div class="receipt-wrap">
+          <div class="receipt" id="receipt">
+            <div class="r-head"><b>Pomodoro Coach</b><span>Break plan</span></div>
+            <div class="r-row"><span id="fNextLabel">Next break</span><span id="fRcptTime"></span></div>
+            <div class="r-rule"></div>
+            <ol class="next-list" id="fNext"></ol>
+            <div class="r-rule"></div>
+            <div class="r-row r-total"><span>Total</span><span id="fRcptTotal"></span></div>
+            <div class="r-rule"></div>
+            <p class="why" id="fWhy"></p>
+            <div class="r-row r-src"><span>Planner</span><span id="fSource"></span></div>
+            <div class="r-barcode" aria-hidden="true"></div>
+            <p class="r-thanks">Stand up / stretch / come back</p>
+          </div>
         </div>
         <div class="controls">
           <button class="btn" type="button" id="fPause">Pause <kbd>Space</kbd></button>

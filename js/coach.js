@@ -2,7 +2,7 @@
  * createCoach(stretch) -> { svg, update(tSeconds) -> { cue, rep, step } }
  */
 const NS = 'http://www.w3.org/2000/svg';
-const C = { bg: '#0b0b0b', fg: '#f2f2f2', dim: '#8a8a8a', line: '#2a2a2a', accent: '#ff6a1a' };
+const C = { bg: '#0b0b0b', fg: '#f2f2f2', dim: '#8a8a8a', line: '#2a2a2a', key: '#4e4e4e', accent: '#ff6a1a' };
 const MONO = { 'font-family': 'ui-monospace, Menlo, monospace' };
 const D2R = Math.PI / 180;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -110,9 +110,10 @@ function solve(P) {
 /* ---------- Plot frame ---------- */
 function plotFrame(svg) {
   const defs = el('defs', {}, svg);
-  const pat = el('pattern', { id: 'hatch', patternUnits: 'userSpaceOnUse', width: 6, height: 6 }, defs);
-  el('rect', { width: 6, height: 6, fill: C.bg }, pat);
-  el('path', { d: 'M-1,1 l2,-2 M0,6 l6,-6 M5,7 l2,-2', stroke: '#303030', 'stroke-width': 1 }, pat);
+  // Fine engraving hatch inside the limbs: 4px pitch, hairline.
+  const pat = el('pattern', { id: 'hatch', patternUnits: 'userSpaceOnUse', width: 4, height: 4 }, defs);
+  el('rect', { width: 4, height: 4, fill: C.bg }, pat);
+  el('path', { d: 'M-1,1 l2,-2 M0,4 l4,-4 M3,5 l2,-2', stroke: '#2c2c2c', 'stroke-width': 0.7 }, pat);
 
   const g = el('g', thin({ stroke: C.line }), svg);
   for (let x = 40; x <= 360; x += 40)
@@ -133,16 +134,20 @@ function plotFrame(svg) {
 /* ---------- Robot parts ---------- */
 function robotHead(svg) {
   const g = el('g', {}, svg);
-  el('line', { x1: 0, y1: -28, x2: 0, y2: -40, stroke: C.fg, 'stroke-width': 2 }, g);
-  const tip = el('rect', { x: -4, y: -47, width: 8, height: 8, fill: C.fg }, g);
-  el('rect', { x: -32, y: -9, width: 6, height: 18, fill: C.bg, stroke: C.fg, 'stroke-width': 1.8 }, g);
-  el('rect', { x: 26, y: -9, width: 6, height: 18, fill: C.bg, stroke: C.fg, 'stroke-width': 1.8 }, g);
-  el('rect', { x: -26, y: -28, width: 52, height: 54, rx: 12, fill: C.bg, stroke: C.fg, 'stroke-width': 2.6 }, g);
-  const tr = el('g', { fill: 'none', stroke: C.dim, 'stroke-width': 1.3 }, g);
+  el('line', { x1: 0, y1: -28, x2: 0, y2: -40, stroke: C.fg, 'stroke-width': 1.1 }, g);
+  const tip = el('rect', { x: -3.5, y: -46, width: 7, height: 7, fill: C.fg, stroke: C.fg, 'stroke-width': 1 }, g);
+  for (const x of [-32, 26]) {
+    el('rect', { x, y: -9, width: 6, height: 18, rx: 1, fill: C.bg, stroke: C.fg, 'stroke-width': 1.1 }, g);
+    el('path', { d: `M${x + 1.5},-4 h3 M${x + 1.5},0 h3 M${x + 1.5},4 h3`, stroke: C.key, 'stroke-width': 0.6 }, g);
+  }
+  el('rect', { x: -26, y: -28, width: 52, height: 54, rx: 12, fill: C.bg, stroke: C.fg, 'stroke-width': 1.4 }, g);
+  el('rect', { x: -23, y: -25, width: 46, height: 48, rx: 9.5, fill: 'none', stroke: C.key, 'stroke-width': 0.6 }, g); // keyline
+  const tr = el('g', { fill: 'none', stroke: C.dim, 'stroke-width': 0.8 }, g);
   el('path', { d: 'M-18,-13 V-17 l5,-5 H-5 M18,-13 V-17 l-5,-5 H5 M0,-27 V-18' }, tr);
-  for (const [x, y] of [[-5, -22], [5, -22], [0, -17]]) el('circle', { cx: x, cy: y, r: 1.8, fill: C.bg }, tr);
-  el('rect', { x: -21, y: -12, width: 42, height: 18, rx: 3, fill: C.bg, stroke: C.fg, 'stroke-width': 1.8 }, g);
-  el('path', { d: 'M-8,12 h16 M-8,16 h16 M-5,20 h10', stroke: C.dim, 'stroke-width': 1.4 }, g);
+  for (const [x, y] of [[-5, -22], [5, -22], [0, -17]]) el('circle', { cx: x, cy: y, r: 1.4, fill: C.bg }, tr);
+  el('rect', { x: -21, y: -12, width: 42, height: 18, rx: 3, fill: C.bg, stroke: C.fg, 'stroke-width': 1.1 }, g);
+  el('rect', { x: -19, y: -10, width: 38, height: 14, rx: 1.5, fill: 'none', stroke: C.key, 'stroke-width': 0.5 }, g);
+  el('path', { d: 'M-8,12 h16 M-8,15 h16 M-8,18 h16 M-5,21 h10', stroke: C.dim, 'stroke-width': 0.8 }, g);
 
   const eyes = el('g', {}, g);
   const eye = { stroke: C.accent, 'stroke-width': 2.6, 'stroke-linecap': 'square', fill: 'none' };
@@ -164,13 +169,14 @@ function robotHead(svg) {
 
 function chestCircuit(svg) {
   const g = el('g', {}, svg);
-  const tr = el('g', { fill: 'none', stroke: C.dim, 'stroke-width': 1.4 }, g);
+  const tr = el('g', { fill: 'none', stroke: C.dim, 'stroke-width': 0.9 }, g);
   el('path', { d:
     'M-3,34 V22 l-10,-10 H-26 M3,34 V22 l10,-10 H26 ' +
     'M-7,41 H-15 l-6,6 V78 M7,41 H15 l6,6 V78 ' +
     'M0,48 V96 l-6,6 V116' }, tr);
-  for (const [x, y] of [[-26, 12], [26, 12], [-21, 78], [21, 78], [-6, 116]]) el('circle', { cx: x, cy: y, r: 2.3, fill: C.bg }, tr);
-  el('rect', { x: -7, y: 34, width: 14, height: 14, fill: C.bg, stroke: C.fg, 'stroke-width': 1.8 }, g);
+  for (const [x, y] of [[-26, 12], [26, 12], [-21, 78], [21, 78], [-6, 116]]) el('circle', { cx: x, cy: y, r: 1.8, fill: C.bg }, tr);
+  el('rect', { x: -7, y: 34, width: 14, height: 14, fill: C.bg, stroke: C.fg, 'stroke-width': 1.1 }, g);
+  el('rect', { x: -5.5, y: 35.5, width: 11, height: 11, fill: 'none', stroke: C.key, 'stroke-width': 0.5 }, g);
   const charge = el('rect', { x: -3.5, y: 37.5, width: 7, height: 7, fill: C.accent }, g);
   return function update(J, hold) {
     g.setAttribute('transform', `translate(${(J.shL.x + J.shR.x) / 2},${(J.shL.y + J.shR.y) / 2}) rotate(${J.lean})`);
@@ -179,15 +185,17 @@ function chestCircuit(svg) {
 }
 
 function robotBody(svg, { label = 'FIG.01  FRONT ELEVATION' } = {}) {
-  const SW = 2.6;
+  /* Premium line: like an engraved technical drawing. A crisp hairline
+   * outline, a dark gap, then a fainter keyline inside it, and a fine hatch
+   * in the middle. Each limb is the same capsule drawn as stacked strokes. */
+  const SW = 1.4, GAP = 2, KL = 0.6;
   function capsules(defs) {
-    const outer = el('g', { stroke: C.fg, 'stroke-linecap': 'round' }, svg);
-    const inner = el('g', { stroke: 'url(#hatch)', 'stroke-linecap': 'round' }, svg);
-    return defs.map(([a, b, w]) => ({
-      a, b,
-      o: el('line', { 'stroke-width': w }, outer),
-      i: el('line', { 'stroke-width': w - SW * 2 }, inner),
-    }));
+    const layer = (stroke) => el('g', { stroke, 'stroke-linecap': 'round' }, svg);
+    const L = [layer(C.fg), layer(C.bg), layer(C.key), layer('url(#hatch)')];
+    return defs.map(([a, b, w]) => {
+      const widths = [w, w - 2 * SW, w - 2 * (SW + GAP), w - 2 * (SW + GAP + KL)];
+      return { a, b, lines: L.map((g, k) => el('line', { 'stroke-width': widths[k] }, g)) };
+    });
   }
   const legs = capsules([
     ['hipL', 'knL', 34], ['hipR', 'knR', 34],
@@ -196,6 +204,7 @@ function robotBody(svg, { label = 'FIG.01  FRONT ELEVATION' } = {}) {
     ['neck', 'neckTop', 18],
   ]);
   const torso = el('path', { fill: C.bg, stroke: C.fg, 'stroke-width': SW, 'stroke-linejoin': 'round' }, svg);
+  const torsoKey = el('path', { fill: 'none', stroke: C.key, 'stroke-width': KL, 'stroke-linejoin': 'round' }, svg);
   const chest = chestCircuit(svg);
   const head = robotHead(svg);
   const arms = capsules([
@@ -204,16 +213,27 @@ function robotBody(svg, { label = 'FIG.01  FRONT ELEVATION' } = {}) {
     ['wrL', 'haL', 16], ['wrR', 'haR', 16],
   ]);
   const jointKeys = ['shL', 'shR', 'elL', 'elR', 'wrL', 'wrR', 'hipL', 'hipR', 'knL', 'knR', 'anL', 'anR'];
-  const joints = jointKeys.map(k => ({ k, r: el('rect', { width: 7, height: 7, fill: C.bg, stroke: C.fg, 'stroke-width': 1.4 }, svg) }));
+  // Joints as rivets: a ring with a pin in the middle.
+  const joints = jointKeys.map(k => {
+    const g = el('g', {}, svg);
+    el('circle', { r: 4.2, fill: C.bg, stroke: C.fg, 'stroke-width': 1 }, g);
+    el('circle', { r: 1.3, fill: C.dim }, g);
+    return { k, g };
+  });
   const fig = el('text', { x: 40, y: GROUND + 34, fill: C.dim, 'font-size': 12, 'letter-spacing': '1', ...MONO }, svg);
   fig.textContent = label;
 
   return function update(J, step, t) {
-    for (const s of [...legs, ...arms]) { setLine(s.o, J[s.a], J[s.b]); setLine(s.i, J[s.a], J[s.b]); }
+    for (const s of [...legs, ...arms]) for (const l of s.lines) setLine(l, J[s.a], J[s.b]);
+    const quad = [J.t1, J.t2, J.t3, J.t4];
     torso.setAttribute('d', `M${pts(J.t1)} L${pts(J.t2)} L${pts(J.t3)} L${pts(J.t4)} Z`);
+    // Keyline: the torso outline pulled ~4px in towards its centre.
+    const cx = quad.reduce((a, p) => a + p.x, 0) / 4, cy = quad.reduce((a, p) => a + p.y, 0) / 4;
+    const inset = quad.map(p => { const d = Math.hypot(cx - p.x, cy - p.y) || 1; return { x: p.x + (cx - p.x) * 4.5 / d, y: p.y + (cy - p.y) * 4.5 / d }; });
+    torsoKey.setAttribute('d', `M${inset.map(p => pts(p)).join(' L')} Z`);
     chest(J, !!step.hold);
     head(J, step.mood || 'open', t);
-    for (const j of joints) { j.r.setAttribute('x', J[j.k].x - 3.5); j.r.setAttribute('y', J[j.k].y - 3.5); }
+    for (const j of joints) j.g.setAttribute('transform', `translate(${J[j.k].x.toFixed(2)},${J[j.k].y.toFixed(2)})`);
   };
 }
 

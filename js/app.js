@@ -834,6 +834,7 @@ function renderBreak(dtReal) {
       setText($('bLabel'), `Stretch ${i + 1} of ${n} / ${st.area}`);
       setText($('bScene'), `Int. your desk / ${st.area}`);
       setText($('bPage'), `${i + 1}.`);
+      setText($('bPath'), `~/break/${String(i + 1).padStart(2, '0')}-${st.area.toLowerCase().replace(/\s+/g, '-')}.txt`);
       setBar('Break / Stand up', ['Stretch', `${pad(i + 1)}/${pad(n)}`], ['Length', mmss(S.phaseLen)]);
       [...$('bPlan').children].forEach((li, k) => { li.className = k < i ? 'done' : k === i ? 'now' : ''; });
       $('bNext').disabled = i >= n - 1;
@@ -869,6 +870,7 @@ function finishBreak() {
   setText($('bRep'), 'done');
   setText($('bScene'), 'Int. your desk / the end');
   setText($('bPage'), `${S.plan.items.length + 1}.`);
+  setText($('bPath'), '~/break/the-end.txt');
   [...$('bPlan').children].forEach(li => { li.className = 'done'; });
   $('bControls').hidden = true; $('bDoneControls').hidden = false;
   setBar('Break over', ['Session', pad(S.session)], ['Next focus', mmss(S.focusMin * 60)]);

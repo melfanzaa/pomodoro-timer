@@ -192,22 +192,25 @@
     </section>
 
     <section class="col timer">
-      <!-- The break, typed up as a page of a screenplay: bond paper, two brass
-           brads, a scene heading per stretch, the countdown as the line. -->
+      <!-- The break, typed up as a page of a screenplay, in a terminal window
+           like the rhythm cards: scene heading per stretch, the countdown as
+           the line. -->
       <div class="script-wrap">
         <div class="script" id="bScript">
-          <i class="brad" aria-hidden="true"></i><i class="brad" aria-hidden="true"></i>
-          <div class="s-top"><span id="bScene">Int. your desk / break</span><span id="bPage">1.</span></div>
-          <span class="s-cue" id="bTimerLabel">Back to work in</span>
-          <div class="countdown" id="bCountdown" role="timer">05:00</div>
-          <div class="timer-meta s-paren">(this stretch <span class="v" id="bStretchLeft">0:00</span> / <span id="bRep">rep 1</span>)</div>
-          <div class="progress"><i id="bProgress"></i></div>
-          <div class="stand" id="bStand" hidden>
-            <p aria-live="polite"><span class="label">Stand check</span> <span id="bStandText"></span></p>
+          <span class="rc-bar" aria-hidden="true"><span class="rc-path" id="bPath">~/break/script</span><span class="s-live">live</span></span>
+          <div class="s-body">
+            <div class="s-top"><span id="bScene">Int. your desk / break</span><span id="bPage">1.</span></div>
+            <span class="s-cue" id="bTimerLabel">Back to work in</span>
+            <div class="countdown" id="bCountdown" role="timer">05:00</div>
+            <div class="timer-meta s-paren">(this stretch <span class="v" id="bStretchLeft">0:00</span> / <span id="bRep">rep 1</span>)</div>
+            <div class="progress"><i id="bProgress"></i></div>
+            <div class="stand" id="bStand" hidden>
+              <p aria-live="polite"><span class="label">Stand check</span> <span id="bStandText"></span></p>
+            </div>
+            <ol class="plan" id="bPlan" aria-label="Break plan"></ol>
+            <p class="why" id="bWhy"></p>
+            <p class="s-trans">Cut to: focus.</p>
           </div>
-          <ol class="plan" id="bPlan" aria-label="Break plan"></ol>
-          <p class="why" id="bWhy"></p>
-          <p class="s-trans">Cut to: focus.</p>
         </div>
       </div>
       <div class="controls" id="bControls">

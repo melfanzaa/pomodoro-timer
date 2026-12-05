@@ -149,11 +149,12 @@ left out of the forest band. Reduced motion: still, cat sitting.
   coach animation here: focus time stays calm.
 - **03 Break** — starts automatically when focus ends (two-tone beep). The
   three-column break layout, one stretch at a time from the coach's plan.
-  The timer column is a **screenplay page**, also in the design system's
-  language, inverted: the one light surface (`--fg` fill, `--bg` ink, grey
-  `#6b6b6b` secondary, `#cfcfcf` rules), mono type, two hollow 1px brads in
-  the left margin (same circles as the card window dots), no shadow, tilt or
-  grain — the screenplay comes from the layout. On it: a scene heading
+  The timer column is a **screenplay page in a terminal window**, the same
+  card as a selected rhythm card: `--card` fill, orange 1px frame, title bar
+  with red / yellow / green window dots, the file path centred
+  (`~/break/01-neck.txt`, `the-end.txt` at the end) and a blinking `● LIVE`
+  on the right; mono type, no shadow or tilt — the screenplay comes from the
+  layout. On it: a scene heading
   per stretch (`INT. YOUR DESK / SHOULDERS`, page number = stretch number),
   `BACK TO WORK IN` centred like a character cue, the countdown as the line,
   `(this stretch 1:12 / rep 1)` as a parenthetical, a 1px progress
@@ -254,8 +255,9 @@ left out of the forest band. Reduced motion: still, cat sitting.
   skeleton (shoulders, elbows, wrists, hips, knees, ankles).
 - Chosen style: **Trace** (picked from five prototypes: Blueprint, Stroke,
   Instrument, Trace, Dimensioned, Readout).
-  - **Body:** Blueprint drawing — limbs as outlined capsules (2.6-unit
-    outline), torso trapezoid, small joint rings, dashed centerline, hatched
+  - **Body:** Blueprint drawing — limbs as engraved capsules (1.4-unit
+    hairline outline, a dark gap, a faint `#4e4e4e` keyline inside, fine
+    hatch in the middle), torso trapezoid, joints as rivets (ring + pin), dashed centerline, hatched
     ground line, `FIG.01 FRONT ELEVATION` label.
   - **Guidance:** the hands' full path drawn as a faint dashed arc, a dashed
     `TARGET` line at peak hand height, and an orange trace that follows the
@@ -268,9 +270,11 @@ left out of the forest band. Reduced motion: still, cat sitting.
   - The coach sits on a plot: `+` registration marks every 40 units
     (`--line`), corner brackets framing the area (`--dim`), and a left-edge
     ruler (minor 10 / major 50) echoing the top bar ruler.
-  - Limb interiors are filled with the same 1px 45° hatch as the top bar
-    filler, inside white outlines; the torso stays solid so the chest
-    circuit reads. Joints are small squares, not circles.
+  - **Premium line:** like an engraved technical drawing. Hairline white
+    outlines (1.1–1.4), an inner keyline on limbs, torso, head, visor, ears
+    and chest port, circuit traces at 0.8–0.9, a fine 4px 0.7-unit hatch in
+    the limbs; the torso stays solid so the chest circuit reads. Joints are
+    rivets: a 1px ring with a grey pin.
   - The hand path is plotted as square dots (butt-capped dashes): dim dots
     for the full route, orange dots for the distance covered, and a solid
     orange block cursor at each hand.

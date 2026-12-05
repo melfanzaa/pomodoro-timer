@@ -568,26 +568,26 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
 .focus.paused .receipt-wrap { opacity: 0.75; }
 
 /* ---------- Break: the script page ----------
-   A screenplay page in the design system's language: card fill, 1px frame
-   (like the rhythm cards), mono type, two hollow 1px "brads" in the margin
-   (the same circles as the cards' window dots), no shadow, no tilt. The
-   screenplay comes from the layout: a scene heading per stretch, the
-   countdown centred like a line of dialogue, a parenthetical, the plan as
-   numbered shots (current = fg, underlined, orange → in the margin; done =
-   dim, struck) and CUT TO: at the bottom right. */
+   A screenplay page in a terminal window, the same card as the rhythm cards
+   in their selected state: card fill, orange 1px frame, title bar with the
+   red / yellow / green window dots, the file path centred and LIVE on the
+   right. The screenplay comes from the layout: a scene heading per stretch,
+   the countdown centred like a line of dialogue, a parenthetical, the plan
+   as numbered shots (current = fg, underlined, orange → in the margin;
+   done = dim, struck) and CUT TO: at the bottom right. */
 .script-wrap { width: 100%; }
 .script {
-  /* Inverted: the one light surface, like a selected terminal block. */
-  --ink: var(--bg); --ink-2: #6b6b6b; --rule: #cfcfcf;
-  position: relative; color: var(--ink);
-  padding: 24px 26px 20px 52px;
-  font-family: var(--mono);
-  background: var(--fg);
-  display: flex; flex-direction: column; gap: 14px;
+  --ink: var(--fg); --ink-2: var(--dim); --rule: var(--line-2);
+  position: relative; color: var(--ink); font-family: var(--mono);
+  background: var(--card); border: 1px solid var(--accent);
 }
-.brad { position: absolute; left: 20px; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ink-2); }
-.brad:nth-of-type(1) { top: 18%; }
-.brad:nth-of-type(2) { bottom: 18%; }
+.script .rc-bar { color: var(--fg); border-bottom-color: var(--accent); }
+.script .rc-bar::before { --d1: #ff5f57; --d2: #febc2e; --d3: #28c840; }
+.s-live { flex: none; min-width: 46px; white-space: nowrap; text-align: right; color: var(--accent); text-transform: uppercase; }
+.s-live::before { content: "● "; animation: s-live 1.6s steps(2, jump-none) infinite; }
+@keyframes s-live { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .s-live::before { animation: none; } }
+.s-body { padding: 20px 24px 18px 48px; display: flex; flex-direction: column; gap: 14px; }
 .s-top { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
 .s-top #bScene { color: var(--ink); }
 .s-cue { align-self: center; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); margin-top: 6px; }
@@ -607,8 +607,8 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
 }
 .script .plan li { position: relative; display: block; counter-increment: shot; }
 .script .plan li::before { content: counter(shot, decimal-leading-zero) "  "; width: auto; height: auto; border: 0; background: none; color: var(--ink-2); }
-.script .plan li.done { color: #a0a0a0; text-decoration: line-through; }
-.script .plan li.done::before { background: none; color: #a0a0a0; }
+.script .plan li.done { color: #555; text-decoration: line-through; }
+.script .plan li.done::before { background: none; color: #555; }
 .script .plan li.now { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
 .script .plan li.now::after { content: "→"; position: absolute; left: -24px; top: 0; color: var(--accent); }
 .script .why { color: var(--ink-2); font-size: 12.5px; line-height: 1.5; margin: 0; max-width: none; }
@@ -618,7 +618,6 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
    so the coach keeps its room (same trimming as before the script page). */
 @media (max-aspect-ratio: 1/1) {
   .script :is(.plan, .s-paren, .why, .s-trans) { display: none; }
-  .script { padding: 16px 18px 16px 44px; gap: 10px; }
+  .s-body { padding: 14px 16px 14px 40px; gap: 10px; }
   .script .countdown { font-size: clamp(40px, 12vw, 96px); }
-  .brad:nth-of-type(1) { top: 24%; } .brad:nth-of-type(2) { bottom: 24%; }
 }

@@ -148,13 +148,21 @@ kbd {
 .suggest::before { content: ""; width: 8px; height: 8px; background: var(--accent); flex: none; }
 .suggest span { color: var(--dim); }
 
-.options { border-top: 1px solid var(--line); }
+/* One grid for all rows (rows are subgrids), so the numbers column is as wide
+   as its widest entry, e.g. "00:10 / 00:15" at 48px, and every row lines up. */
+.options {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 28px max-content max-content minmax(0, 1fr) auto;
+  column-gap: 32px;
+}
 .opt {
   position: relative;
   display: grid;
-  grid-template-columns: 28px minmax(240px, 280px) 140px 1fr auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 20px;
+  row-gap: 20px;
   padding: 22px 20px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
@@ -267,7 +275,8 @@ kbd {
   /* Test speed only: the "60×" flag takes the clock's place on phones. */
   .bar.top:has(.speed:not([hidden])) .cell:last-child { display: none; }
 
-  .opt { grid-template-columns: 24px 1fr auto; grid-template-areas: "box nums nums" "box name tag" "box desc desc"; row-gap: 6px; padding: 18px 12px; }
+  .options { display: block; }
+  .opt { grid-template-columns: 24px 1fr auto; column-gap: 20px; grid-template-areas: "box nums nums" "box name tag" "box desc desc"; row-gap: 6px; padding: 18px 12px; }
   .opt .box { grid-area: box; align-self: start; margin-top: 10px; }
   .opt .nums { grid-area: nums; }
   .opt .o-name { grid-area: name; }

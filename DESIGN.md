@@ -89,7 +89,11 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
 Behind every screen, a fixed canvas draws a slow field of characters
 (` .·:-=+*#`, 16 px cells, ~12 fps) from a few moving sine waves, like a
 terminal idling. Contrast stays very low (greys `#141414`–`#363636`) so text
-always reads first; it brightens a little around the pointer, dims further
+always reads first. Three white highlights wander over it on their own: each
+glides (ease-in-out, 2.5–4.5 s) to a random spot, rests, then moves on,
+lifting the characters under it towards `#e8e8e8` with a soft edge. Cards and
+panels keep a solid background so the field never shows through them. The
+field brightens a little around the pointer, dims further
 on the break screen, and is a single still frame under reduced motion.
 - **02 Focus** — one giant countdown (`clamp(96px, 21vw, 380px)`), a 1px
   progress line, and a preview of the next break's plan with the coach's

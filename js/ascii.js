@@ -2,6 +2,8 @@
  * like a terminal idling. Drawn on one fixed canvas at ~12 fps.
  *
  * - Plasma from a few moving sine waves, mapped to " .·:-=+*#".
+ * - A few white highlights wander on their own, gliding from one part of the
+ *   screen to another and lighting up the characters they pass over.
  * - Near the pointer the field brightens a little, so it feels alive.
  * - Very low contrast: text on top always reads first.
  * - prefers-reduced-motion: one still frame. Hidden tab: no drawing.
@@ -27,13 +29,40 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.font = `${CELL - 4}px ui-monospace, "SF Mono", Menlo, monospace`;
     ctx.textBaseline = 'top';
-    draw(performance.now() / 1000);
+    draw(performance.now() / 1000, !still);
   }
 
-  // Grey levels for the characters; brightest stays well under the dim text colour.
-  const SHADES = ['#141414', '#171717', '#1b1b1b', '#1f1f1f', '#242424', '#2a2a2a', '#303030', '#363636'];
+  // Grey levels: the field itself stays dark (up to ~#363636); the wandering
+  // highlights lift characters towards white.
+  const BASE_LO = 0x14, BASE_HI = 0x36, WHITE = 0xe8, LEVELS = 48;
+  const SHADES = Array.from({ length: LEVELS }, (_, i) => {
+    const g = Math.round(BASE_LO + (WHITE - BASE_LO) * (i / (LEVELS - 1))).toString(16).padStart(2, '0');
+    return `#${g}${g}${g}`;
+  });
+  const BASE_TOP = (BASE_HI - BASE_LO) / (WHITE - BASE_LO); // field's share of the ramp
 
-  function draw(t) {
+  // Wandering highlights: each glides (eased) to a random spot, rests a moment,
+  // then picks the next one. Positions are in cells.
+  const SPOTS = 3, RADIUS = 9;
+  const spots = Array.from({ length: SPOTS }, (_, i) => ({ x: 0, y: 0, fx: 0, fy: 0, tx: 0, ty: 0, t0: -i * 1.7, dur: 1 }));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function moveSpots(t) {
+    for (const s of spots) {
+      const p = (t - s.t0) / s.dur;
+      if (p >= 1.35 || !s.dur) { // arrived and rested: next target
+        s.fx = s.x; s.fy = s.y;
+        s.tx = rnd(0, cols); s.ty = rnd(0, rows);
+        s.t0 = t; s.dur = rnd(2.5, 4.5);
+      } else {
+        const e = p >= 1 ? 1 : p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2; // ease-in-out
+        s.x = s.fx + (s.tx - s.fx) * e;
+        s.y = s.fy + (s.ty - s.fy) * e;
+      }
+    }
+  }
+
+  function draw(t, animate = true) {
+    if (animate) moveSpots(t);
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     const n = CHARS.length - 1;
     // Batch by shade: one fillStyle change per shade, not per cell.
@@ -48,9 +77,17 @@
         const d = Math.hypot(x - px, (y - py) * 1.6);
         const glow = d < 10 ? (1 - d / 10) * 0.35 : 0;
         const k = Math.max(0, Math.min(1, v * v + glow));
-        const ci = Math.round(k * n);
+        // Highlight: strongest spot over this cell, soft-edged.
+        let h = 0;
+        if (animate) for (const s of spots) {
+          const ds = Math.hypot(x - s.x, (y - s.y) * 1.6);
+          if (ds < RADIUS) h = Math.max(h, (1 - ds / RADIUS) ** 2);
+        }
+        // Inside a highlight the field shows denser characters, shaded towards white.
+        const ci = Math.round(Math.max(k, h * 0.9) * n);
         if (ci === 0) continue;
-        const si = Math.min(SHADES.length - 1, Math.round(k * (SHADES.length - 1)));
+        const lvl = k * BASE_TOP + h * (1 - k * BASE_TOP);
+        const si = Math.min(LEVELS - 1, Math.round(lvl * (LEVELS - 1)));
         buckets[si].push(x, y, ci);
       }
     }

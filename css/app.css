@@ -178,11 +178,16 @@ kbd {
   scroll-snap-align: center;
   display: flex; flex-direction: column;
   border: 1px solid var(--line-2); background: var(--bg);
-  transition: border-color 160ms ease-out, opacity 200ms ease-out;
-  opacity: 0.55;
+  transition: border-color 160ms ease-out;
 }
-.rcard:has(input:checked) { border-color: var(--accent); opacity: 1; }
-@media (hover: hover) and (pointer: fine) { .rcard:not(:has(input:checked)):hover { opacity: 0.85; border-color: var(--dim); } }
+/* Fade the contents, not the card: its solid background keeps the ASCII field out. */
+.rcard > * { opacity: 0.55; transition: opacity 200ms ease-out; }
+.rcard:has(input:checked) { border-color: var(--accent); }
+.rcard:has(input:checked) > * { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .rcard:not(:has(input:checked)):hover { border-color: var(--dim); }
+  .rcard:not(:has(input:checked)):hover > * { opacity: 0.85; }
+}
 .rcard input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
 .rcard:has(input[type="radio"]:focus-visible) { outline: 1px solid var(--fg); outline-offset: 3px; }
 

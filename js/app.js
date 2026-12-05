@@ -242,7 +242,13 @@ function startCamTest() {
     if (state === 'loading') p.innerHTML = 'Starting camera and face detector…';
     else if (state === 'seated') p.innerHTML = '<b>Face seen: this counts as sitting.</b> During a break the timer waits until you stand up and step back.';
     else if (state === 'standing') p.innerHTML = '<b>No face close by: this counts as standing.</b> Sit in front of the screen to check that it sees you.';
-    else { p.textContent = `Camera off · ${state.slice(6)}.`; stopCamTest(true); }
+    else {
+      // Keep the corner view up, showing why, instead of vanishing.
+      p.textContent = `Camera off · ${state.slice(6)}. Click Test camera to try again.`;
+      stopCamTest(true);
+      $('camFloat').hidden = false;
+      camState(state);
+    }
   }, drawFace($('camBox')));
 }
 function stopCamTest(keepText) {

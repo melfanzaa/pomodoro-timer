@@ -1,0 +1,219 @@
+# DESIGN.md — Pomodoro for remote workers
+
+Audience: remote workers who stand up at the break and reach for their phone.
+The break screen's job is to be the thing they look at instead — from across
+the room. The rest of the app exists to get them there on a good rhythm.
+
+References: `refs/01-terminal-map.png` (instrument-panel labels, 1px rules),
+`refs/02-sentinel-orange.png` (near-black + a single orange),
+`refs/03-line-machine.png` (white line-art figure on black, FIG. labels, frame
+lines that run past the panel edges).
+
+## Principles
+
+1. **Readable from 2 meters.** Every primary element (coach, stretch name,
+   countdown, current cue) must be legible from a standing position ~2 m from
+   a laptop. Size in viewport units, not px.
+2. **Terminal, not dashboard.** Monospace everything, uppercase labels, 1px
+   rules. It should feel like an instrument, not an app.
+3. **Nothing fake.** Every number on screen is real: the countdown, the local
+   clock, the phase of the stretch, joint angles drawn from the animation. No
+   decorative stats, no sample data, no placeholder metrics.
+4. **One accent, used for "now".** Orange marks only what is live: the current
+   cue, the progress line, the motion being performed, the selected option —
+   plus the single primary action on a screen. Everything else is white or
+   grey.
+
+## Color
+
+| Token        | Value     | Use                                        |
+| ------------ | --------- | ------------------------------------------ |
+| `--bg`       | `#0b0b0b` | Page background. Near-black, not `#000`.   |
+| `--fg`       | `#f2f2f2` | Coach line-art, countdown, stretch name.   |
+| `--dim`      | `#8a8a8a` | Labels, secondary text (5.9:1 on `--bg`).  |
+| `--line`     | `#2a2a2a` | 1px structural rules and frame lines.      |
+| `--accent`   | `#ff6a1a` | The single accent. Live state only.        |
+
+No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
+
+## Type
+
+- One family: system monospace stack
+  `ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace`.
+  No webfont download — the break screen must appear instantly.
+- `font-variant-numeric: tabular-nums` on the countdown so digits never shift.
+- Scale (landscape):
+  - Countdown: `clamp(56px, 8.2vw, 200px)`, weight 300–400.
+  - Stretch name: `clamp(28px, 4.2vw, 84px)`, uppercase, tight tracking.
+  - Current cue: `clamp(20px, 2.4vw, 44px)`.
+  - Labels: 12–14px uppercase, `+0.08em` tracking, `--dim`. Labels are for
+    up-close reading only; nothing essential lives in a label.
+
+## Lines and structure
+
+- **1px rules** for all UI structure (`--line`). Frame lines extend to the
+  viewport edges, like the panel grid in ref 03.
+- **No cards.** No boxes with backgrounds, no rounded containers. Regions are
+  separated by rules, not surfaces.
+- Corners are square. `border-radius: 0` everywhere in the product UI.
+- **Live marker = solid orange square.** Never use `▸`, `›`, or chevrons as
+  decoration: they read as disclosure toggles and promise a click that does
+  nothing. Nothing on this screen should look interactive unless it is.
+- **Exception — the coach.** The coach's strokes are thicker than 1px because
+  a 1px figure disappears at 2 m. The coach is the only element allowed weight.
+
+## App flow
+
+`01 Setup → 02 Focus → 03 Break → (Start focus) → 02 Focus → …`
+
+- **01 Setup** — pick a focus / break rhythm. Three presets
+  (`25/5 Classic`, `50/10 Deep work`, `90/20 Flow`) plus **Custom** (focus
+  5–180 min, break 1–60 min, whole numbers, validated inline). One preset
+  carries a `SUGGESTED` tag and a one-line reason:
+  - first visit: by time of day (morning → 50/10, afternoon/evening → 25/5);
+  - returning: the rhythm used last time.
+  Options are full-width rows split by 1px rules (a radio group, not
+  cards): hollow square → orange square when selected.
+- **02 Focus** — one giant countdown (`clamp(96px, 21vw, 380px)`), a 1px
+  progress line, and a preview of the next break's plan with the coach's
+  reason. Controls: Pause (Space), Break now (B), End session. Paused dims
+  the countdown. No coach animation here: focus time stays still.
+- **03 Break** — starts automatically when focus ends (two-tone beep). The
+  three-column break layout, one stretch at a time from the coach's plan; the
+  plan list ticks off (done = struck, now = orange square). Controls: Pause
+  (Space), Next stretch (N), End break.
+- **Break over** — the robot waves, cue "Back to your desk". The next focus
+  does **not** auto-start (the user is away from the desk); `Start focus ↵`
+  is the primary action.
+- The page asks for a screen wake lock during focus and break, and beeps at
+  each transition (square-wave, quiet — terminal beep).
+
+## Break planner ("coach")
+
+- Two planners, same output shape (`{items:[{stretch, dur}], note}`):
+  - **Claude** (`server.mjs`, `POST /api/plan`): when the app is served by
+    the local server, focus start asks Claude (`claude-opus-5-5`, effort low,
+    structured output) for the next break. It gets the stretch catalog, break
+    length, focus length, time of day, session number and the last 3 breaks.
+    It may choose different lengths per stretch. The server drops unknown or
+    repeated ids and rescales the seconds so they sum to the break.
+  - **Local** (`js/planner.js`), rule-based: ~75 s per stretch (1–6 per
+    break), different areas before repeats, avoids last break and recent
+    favourites, neck/back first after long focus, legs last, some randomness.
+- The local plan shows at once; Claude's replaces it when it arrives, but
+  only while the same focus block is running. A break that has started is
+  never changed. On file://, no credentials, an error or a 25 s timeout, the
+  local plan stays.
+- The source is always shown: "asking Claude…" → "planned by Claude" or
+  "planned locally" (plus the reason, e.g. "Claude not connected"), and the
+  break screen's note starts with "Planned by Claude" / "Planned locally".
+- Every plan explains itself in one line. Claude's note is one plain
+  sentence (≤110 chars, no emoji, no medical claims); the local note is
+  derived from the plan.
+- The API key stays on the server; the browser only talks to `/api/plan`.
+
+## Buttons and inputs
+
+- Square, 1px `--line-2` border, mono uppercase 14px, 48px tall, with the
+  keyboard shortcut in a small bordered `kbd`. Hover: border → `--fg`.
+  Press: `scale(0.97)`. Focus: 1px orange outline.
+- Primary (one per screen): solid orange, near-black text.
+- Ghost: no border until hover, `--dim` text — for leave/end actions.
+- Number inputs: bare digits on a 1px underline that turns orange on focus or
+  error.
+- Only things you can press look like buttons.
+
+## Layout
+
+- Landscape: three columns split by 1px rules —
+  `stretch name + cue | coach | countdown`. Thin top and bottom bars hold
+  labels and the local clock.
+- Portrait/phone: stacks to `name → coach → countdown`.
+- **Top bar = segmented status line.** Cells split by full-height 1px rules:
+  `■ BREAK · STAND UP | STRETCH 01/01 | LENGTH 05:00 | ////hatch//// | LOCAL hh:mm`.
+  Labels `--dim`, values `--fg`. The hatched filler (45° 1px lines, 8px
+  pitch, `--line`) takes the slack space. A ruler hangs from the bottom rule:
+  minor ticks every 8px, major every 80px. Patterns are inline SVG, never
+  CSS gradients. Only real values go in cells. On phones only the mode and
+  the clock remain.
+- The coach is centered and takes the full height of its column.
+
+## The coach
+
+- White line-art SVG on `--bg`, built from a single forward-kinematics
+  skeleton (shoulders, elbows, wrists, hips, knees, ankles).
+- Chosen style: **Trace** (picked from five prototypes: Blueprint, Stroke,
+  Instrument, Trace, Dimensioned, Readout).
+  - **Body:** Blueprint drawing — limbs as outlined capsules (2.6-unit
+    outline), torso trapezoid, small joint rings, dashed centerline, hatched
+    ground line, `FIG.01 FRONT ELEVATION` label.
+  - **Guidance:** the hands' full path drawn as a faint dashed arc, a dashed
+    `TARGET` line at peak hand height, and an orange trace that follows the
+    hands along the arc (grows on the reach, retracts on the lower).
+  - **No numbers on the figure.** It reads by shape — follow the arc to the
+    line — which is what works at 2 m. Numeric readouts (joint angles,
+    reach %) were tried and rejected as close-range only.
+  - The orange trace is the coach's only accent: it is the live motion.
+- **Plot styling (terminal feel):**
+  - The coach sits on a plot: `+` registration marks every 40 units
+    (`--line`), corner brackets framing the area (`--dim`), and a left-edge
+    ruler (minor 10 / major 50) echoing the top bar ruler.
+  - Limb interiors are filled with the same 1px 45° hatch as the top bar
+    filler, inside white outlines; the torso stays solid so the chest
+    circuit reads. Joints are small squares, not circles.
+  - The hand path is plotted as square dots (butt-capped dashes): dim dots
+    for the full route, orange dots for the distance covered, and a solid
+    orange block cursor at each hand.
+  - Still no glow, no gradients: every mark is a hard 1px line or a flat
+    square.
+- **Robot character (the fun part):**
+  - Head: rounded shell with ear modules, a visor, a speaker grille, crown
+    circuit traces with round terminal pads (`--dim`), and an antenna whose
+    square tip blinks at 1 Hz like a terminal cursor.
+  - Eyes are flat orange pixels in the visor and change with the phase, so
+    the coach reacts to the stretch:
+    `REACH UP` open, glancing up · `HOLD · BREATHE` happy `^ ^` ·
+    `LOWER SLOWLY` open · `RELAX` closed `- -`. Two short blinks per cycle.
+  - Chest: circuit traces (`--dim`, 45° bends, terminal pads) from a square
+    core. The core fills orange only during HOLD — "charging".
+  - The orange of the eyes/core follows the accent rule: it only shows
+    what's live (the current phase).
+  - Inspired by circuit-line robot art, translated to flat lines: no glowing
+    eyes, no light bloom, no metallic shading.
+- **Stretch library** (`js/stretches.js`): Overhead reach (shoulders), Side
+  bend (back), Neck tilt (neck), Chest opener (chest), Half squat (legs),
+  Calf raises (legs), Shoulder shrugs (neck). Each is a looped list of
+  steps (`cue`, duration, target pose, eye mood, hold). Pose parameters:
+  shoulder and elbow angles per arm, heel rise, side lean, head tilt,
+  squat, shrug — legs use 2-bone IK so knees bend correctly.
+- The coach faces the user like a mirror: "lean right" leans toward the
+  viewer's right.
+- The hand trace and `TARGET` line appear only where the hands travel
+  (reach, side bend, chest opener, squat).
+- Motion is body motion, not UI motion: joints use **ease-in-out (sine)** so
+  limbs accelerate and settle like a person, and timing is slow and calm.
+  (UI rules like "ease-out, under 300ms" apply to UI transitions, not to a
+  demonstration of a human movement.)
+- The on-screen cue is driven by the same clock as the figure, so text and
+  pose never disagree.
+- `prefers-reduced-motion`: the figure holds the peak pose, still; the cue
+  and countdown keep working.
+
+## Motion in the UI
+
+- No entrance animations on text. The countdown updates once per second with
+  no transition.
+- The only moving things are the coach and the 1px progress line. UI state
+  changes (option select, button press) use ≤160 ms ease-out.
+
+## Files
+
+- `index.html` — all three screens.
+- `css/app.css` — tokens and styles.
+- `js/stretches.js` — stretch library (also read by the server, so the catalog
+  Claude sees is the same one the coach draws) · `js/planner.js` — local planner ·
+  `js/coach.js` — robot drawing + animation · `js/app.js` — flow, timers,
+  storage (`localStorage` key `pomo.v1`).
+- `?speed=N` in the URL runs the timers N× faster, for testing.
+- `server.mjs` — serves `index.html`, `css/`, `js/` on 127.0.0.1:5178 and
+  `POST /api/plan`. `npm start`; see README.md.

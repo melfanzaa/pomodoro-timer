@@ -64,6 +64,14 @@
       </div>
       <p class="field-error" id="customError" role="alert"></p>
 
+      <label class="check" for="standCheck">
+        <input type="checkbox" id="standCheck">
+        <span class="box" aria-hidden="true"></span>
+        <span class="c-name">Stand-up check</span>
+        <span class="c-desc" id="standDesc">Break time only counts while you're up. Uses the camera during breaks; video never leaves this device.</span>
+      </label>
+      <p class="field-error" id="standError" role="alert"></p>
+
       <div class="setup-foot">
         <p class="label" id="planPreview"></p>
         <button class="btn primary" type="submit" id="startBtn">Start focus <kbd>↵</kbd></button>
@@ -109,6 +117,10 @@
       <span class="label" id="bTimerLabel">Back to work in</span>
       <div class="countdown" id="bCountdown" role="timer">05:00</div>
       <div class="progress"><i id="bProgress"></i></div>
+      <div class="stand" id="bStand" hidden>
+        <video id="standCam" muted playsinline aria-hidden="true"></video>
+        <p aria-live="polite"><span class="label">Stand check</span> <span id="bStandText"></span></p>
+      </div>
       <div class="timer-meta label">
         <span>This stretch <span class="v" id="bStretchLeft">0:00</span></span>
         <span id="bRep">Rep 1</span>
@@ -136,6 +148,7 @@
 <script src="js/stretches.js"></script>
 <script src="js/planner.js"></script>
 <script src="js/coach.js"></script>
+<script src="js/standcheck.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

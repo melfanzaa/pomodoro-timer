@@ -43,5 +43,8 @@ the local rule-based planner.
 - One call per focus session, made when focus starts.
 - The key never reaches the browser; only `server.mjs` talks to the API.
 - Just trying it out? Pick Custom and type e.g. `00:20` / `00:30` (mm:ss).
+- **Stand-up check** (optional, setup screen): during breaks the camera checks
+  you've actually stood up, and the break timer waits while you're still
+  seated. Detection runs on your device; no video is uploaded or saved.
 - `?speed=60` in the URL runs the timers 60× faster, for testing.
 - Design rules: DESIGN.md.

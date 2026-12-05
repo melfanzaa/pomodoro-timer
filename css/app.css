@@ -197,6 +197,34 @@ kbd {
 .opt input.clock::placeholder { color: var(--line-2); }
 .opt input.clock:focus { outline: none; border-bottom-color: var(--accent); }
 .opt input.clock[aria-invalid="true"] { border-bottom-color: var(--accent); color: var(--accent); }
+/* Stand-up check toggle: same square box as the rhythm rows. */
+.check {
+  display: grid; grid-template-columns: 28px auto 1fr; align-items: center; gap: 20px;
+  padding: 16px 20px; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.check input { position: absolute; opacity: 0; pointer-events: none; }
+.check .box { width: 16px; height: 16px; border: 1px solid var(--dim); display: grid; place-items: center; }
+.check .box::after { content: ""; width: 8px; height: 8px; background: var(--accent); transform: scale(0); transition: transform 160ms var(--ease-out); }
+.check:has(input:checked) .box { border-color: var(--accent); }
+.check:has(input:checked) .box::after { transform: scale(1); }
+.check:has(input:focus-visible) { outline: 1px solid var(--accent); outline-offset: -1px; }
+.check:has(input:disabled) { cursor: default; opacity: 0.5; }
+.check .c-name { text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; }
+.check .c-desc { color: var(--dim); font-size: 14px; }
+@media (hover: hover) and (pointer: fine) { .check:hover { background: #111; } }
+
+/* Stand check status on the break screen: tiny mirrored grey camera view + one line. */
+.stand { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+.stand video {
+  width: 64px; height: 48px; flex: none; object-fit: cover;
+  transform: scaleX(-1); filter: grayscale(1) contrast(1.1);
+  border: 1px solid var(--line-2); background: #000;
+}
+.stand p { font-size: 14px; line-height: 1.4; }
+.stand .label { margin-right: 8px; }
+.stand.seated video { border-color: var(--accent); }
+.stand.seated #bStandText { color: var(--accent); }
+
 .field-error { color: var(--accent); font-size: 13px; letter-spacing: 0.04em; min-height: 1em; }
 
 .setup-foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
@@ -276,6 +304,10 @@ kbd {
   .bar.top:has(.speed:not([hidden])) .cell:last-child { display: none; }
 
   .options { display: block; }
+  .check { grid-template-columns: 24px 1fr; grid-template-areas: "box name" "box desc"; row-gap: 6px; column-gap: 20px; padding: 16px 12px; }
+  .check .box { grid-area: box; align-self: start; margin-top: 2px; }
+  .check .c-name { grid-area: name; }
+  .check .c-desc { grid-area: desc; }
   .opt { grid-template-columns: 24px 1fr auto; column-gap: 20px; grid-template-areas: "box nums nums" "box name tag" "box desc desc"; row-gap: 6px; padding: 18px 12px; }
   .opt .box { grid-area: box; align-self: start; margin-top: 10px; }
   .opt .nums { grid-area: nums; }

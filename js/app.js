@@ -77,6 +77,9 @@ const S = {
   plan: null, skip: 0,  // skip = seconds jumped ahead in the stretch plan
   planReq: 0,           // id of the latest Claude plan request; stale replies are dropped
   coach: null, coachIdx: -1, ct: 0, done: false,
+  stand: null,          // stand check: null (off) | 'loading' | 'seated' | 'standing' | 'error:<reason>'
+  standGraceUntil: 0,   // real-time ms: no holding until this, so there's time to get up
+  holding: false,       // break clock held because you're still seated
 };
 
 /* ---------- Top bar + footer ---------- */
@@ -172,6 +175,9 @@ function enterSetup() {
   const radio = document.querySelector(`input[name="rhythm"][value="${sug.id}"]`);
   if (radio) radio.checked = true;
   setBar('Pomodoro · Setup', ['Sessions today', pad(store.days[today()] || 0)], ['Rhythm', '—']);
+  standBox.checked = !!store.standCheck && !standBox.disabled;
+  setText($('standError'), '');
+  stopStandCheck();
   setFooter('Phone stays in your pocket. The coach plans every break.', [['↵', 'Start focus']]);
   document.title = 'Pomodoro';
   updatePreview();
@@ -195,6 +201,28 @@ $('setupForm').addEventListener('submit', (e) => {
     : { id: r.id, focus: RHYTHMS[r.id].focus, brk: RHYTHMS[r.id].brk };
   save();
   startFocus();
+});
+
+/* ---------- Stand-up check toggle ---------- */
+const standBox = $('standCheck');
+if (!StandCheck.supported()) {
+  standBox.disabled = true;
+  setText($('standDesc'), 'Needs a camera and a browser that allows it here.');
+}
+standBox.addEventListener('change', async () => {
+  setText($('standError'), '');
+  if (!standBox.checked) { store.standCheck = false; save(); return; }
+  try {
+    await StandCheck.prime(); // permission prompt now, from the click
+    store.standCheck = true;
+  } catch (err) {
+    standBox.checked = false;
+    store.standCheck = false;
+    setText($('standError'), err?.name === 'NotAllowedError'
+      ? 'Camera blocked. Allow camera access for this page in your browser, then tick again.'
+      : 'No camera available, so the stand-up check stays off.');
+  }
+  save();
 });
 
 /* ---------- Break plan: local first, Claude when the server is there ---------- */
@@ -267,6 +295,8 @@ function startFocus() {
   S.phaseStart = S.vt; S.phaseLen = S.focusMin * 60; S.paused = false;
   S.plan = withEnds({ ...planBreak(S.breakMin, { history: store.history, focusMin: S.focusMin }), source: 'local' });
   unmountCoach();
+  stopStandCheck();
+  if (store.standCheck) StandCheck.preload().catch(() => {}); // ready before the break
   show('focus');
   $('focus').classList.remove('paused');
   setText($('fPause').firstChild, 'Pause ');
@@ -305,7 +335,42 @@ function startBreak() {
   $('bPlan').innerHTML = S.plan.items.map(i => `<li>${i.stretch.name}</li>`).join('');
   setFooter('Phone down. Eyes here.', [['Space', 'Pause'], ['N', 'Next stretch']]);
   S.coachIdx = -1;
+  startStandCheck();
   beep([880, 660, 880]);
+}
+
+/* Stand check during the break: while you're still seated (after a short
+ * grace period to get up), the break clock waits. Off, loading or failed
+ * never holds anything: the break then runs as usual. */
+function startStandCheck() {
+  S.holding = false;
+  if (!store.standCheck) { S.stand = null; $('bStand').hidden = true; return; }
+  S.stand = 'loading';
+  S.standGraceUntil = performance.now() + 8000;
+  $('bStand').hidden = false;
+  StandCheck.start($('standCam'), (state) => { S.stand = state; });
+}
+function stopStandCheck() {
+  StandCheck.stop();
+  S.stand = null; S.holding = false;
+  $('bStand').hidden = true;
+  $('bStand').classList.remove('seated');
+}
+function standHolds() {
+  return S.screen === 'break' && !S.done && S.stand === 'seated'
+    && performance.now() > S.standGraceUntil && !document.hidden;
+}
+function renderStand() {
+  if (!S.stand) return;
+  const grace = performance.now() <= S.standGraceUntil;
+  let text;
+  if (S.stand === 'loading') text = 'starting camera…';
+  else if (S.stand.startsWith('error:')) text = `off · ${S.stand.slice(6)}`;
+  else if (S.stand === 'standing') text = 'standing ✓';
+  else if (grace) text = 'stand up and step back';
+  else text = 'still seated · the timer waits until you stand';
+  setText($('bStandText'), text);
+  $('bStand').classList.toggle('seated', S.holding);
 }
 
 function mountCoach(stretch) {
@@ -348,19 +413,22 @@ function renderBreak(dtReal) {
     const t = mmss(left);
     setText($('bCountdown'), t);
     $('bProgress').style.transform = `scaleX(${Math.max(0, left / S.phaseLen)})`;
-    document.title = `${t} · Break${S.paused ? ' (paused)' : ''}`;
+    document.title = `${t} · Break${S.paused ? ' (paused)' : S.holding ? ' (stand up)' : ''}`;
+    setText($('bTimerLabel'), S.holding ? 'Stand up to continue' : 'Back to work in');
+    renderStand();
   }
 
   if (S.coach) {
     if (!S.paused) S.ct += dtReal;
     const st = S.coach.update(S.ct);
-    setText($('bCue'), S.paused ? 'Paused' : st.cue);
+    setText($('bCue'), S.paused ? 'Paused' : S.holding ? 'Stand up first' : st.cue);
     if (!S.done) setText($('bRep'), `Rep ${st.rep}`);
   }
 }
 
 function finishBreak() {
   S.done = true;
+  stopStandCheck();
   mountCoach(WAVE);
   setText($('bLabel'), `Break done · ${S.plan.items.length} stretch${S.plan.items.length > 1 ? 'es' : ''}`);
   setText($('bTimerLabel'), 'Break over');
@@ -415,13 +483,16 @@ document.addEventListener('keydown', (e) => {
 /* ---------- Loop ----------
  * The clock follows real elapsed time, so a timer keeps running while the tab
  * is in the background (browsers stop requestAnimationFrame there). A 1 s
- * interval keeps the phases moving while hidden: focus still ends, the break
+ * interval keeps the phases moving whenever frames stop: focus still ends, the break
  * still starts and beeps, and the tab title shows the countdown. */
 let last = performance.now();
 function tick(now) {
   const dt = Math.max(0, (now - last) / 1000);
   last = now;
-  if (S.screen !== 'setup' && !S.paused) S.vt += dt * SPEED;
+  const hold = standHolds();
+  if (hold && !S.holding) beep([440, 330]); // nudge: still sitting
+  S.holding = hold;
+  if (S.screen !== 'setup' && !S.paused && !S.holding) S.vt += dt * SPEED;
   if (S.screen === 'focus') renderFocus();
   else if (S.screen === 'break') renderBreak(Math.min(0.25, dt)); // animation never jumps
 }
@@ -429,7 +500,8 @@ function loop(now) {
   tick(now);
   requestAnimationFrame(loop);
 }
-setInterval(() => { if (document.hidden) tick(performance.now()); }, 1000);
+// Also covers a window that is covered or minimised without being reported hidden.
+setInterval(() => { if (performance.now() - last > 900) tick(performance.now()); }, 1000);
 
 function tickClock() {
   const d = new Date();

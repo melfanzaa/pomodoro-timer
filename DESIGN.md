@@ -112,6 +112,23 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
   derived from the plan.
 - The API key stays on the server; the browser only talks to `/api/plan`.
 
+## Stand-up check (camera, optional)
+
+- Off by default. A square-box toggle on the setup screen; ticking it asks for
+  camera permission right away, and a refusal unticks it with a plain reason.
+- During a break the camera runs an on-device face detector (MediaPipe,
+  `js/standcheck.js`). A face wider than 12% of the frame means you're still
+  sitting at the screen; a small face or none means you're up.
+- After an 8 s grace period, while you're seated the break clock waits: the
+  timer label says "Stand up to continue", the cue says "Stand up first", the
+  status line turns orange and a low two-note beep sounds once.
+- A 64×48 grey, mirrored camera view sits beside the status line, so it's
+  always clear the camera is on. The camera stops the moment the break ends.
+- Frames never leave the device. The detector library and its 230 KB model
+  are fetched from jsDelivr and Google's model storage on first use.
+- If the camera or model fails, the check says "off · <reason>" and the break
+  runs as normal. A hidden tab never holds the clock.
+
 ## Buttons and inputs
 
 - Square, 1px `--line-2` border, mono uppercase 14px, 48px tall, with the
@@ -216,8 +233,8 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
   storage (`localStorage` key `pomo.v1`).
 - `?speed=N` in the URL runs the timers N× faster, for testing. The top bar
   then shows "Test speed N×" in orange, so test mode is never mistaken for real time.
-- Timers follow real elapsed time and keep running in a background tab
-  (a 1 s interval takes over when requestAnimationFrame stops).
+- Timers follow real elapsed time and keep running in a background or
+  covered window (a 1 s interval takes over whenever frames stop).
 - Custom rhythm is typed as mm:ss, the same format as the countdown it
   becomes: 05:00 is five minutes, 00:30 is thirty seconds. "." works as the
   separator (phone number pads have no colon); digits alone read like a

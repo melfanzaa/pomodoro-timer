@@ -417,8 +417,17 @@ const SOURCE_TEXT = {
 };
 function showPlan() {
   const p = S.plan;
-  setText($('fNextLabel'), `Next break / ${fmtShort(S.breakMin * 60)} / ${SOURCE_TEXT[p.source]}`);
-  setText($('fNext'), p.items.map(i => i.stretch.name).join('  →  '));
+  setText($('fNextLabel'), `Next break / ${fmtShort(S.breakMin * 60)}`);
+  setText($('fSource'), SOURCE_TEXT[p.source]);
+  // One stretch per row: number, name, length.
+  const list = $('fNext');
+  list.replaceChildren(...p.items.map((it, i) => {
+    const li = document.createElement('li');
+    for (const [cls, text] of [['n', pad(i + 1)], ['nm', it.stretch.name], ['d', mmss(it.dur)]]) {
+      const s = document.createElement('span'); s.className = cls; s.textContent = text; li.append(s);
+    }
+    return li;
+  }));
   setText($('fWhy'), p.source === 'local' && p.offline ? `${p.note} · ${p.offline}` : p.note);
 }
 

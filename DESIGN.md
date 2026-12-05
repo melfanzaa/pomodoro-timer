@@ -84,8 +84,8 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
   ← → keys or the arrow buttons move it, and clicking a card brings it to
   the middle. Unselected cards sit at 55% opacity; the selected card gets an
   orange frame, an orange line under the title bar, an orange `[x]`, and
-  its window dots turn red / yellow / green (grey on the others, like
-  inactive windows). A counter (`02 / 04`) sits above.
+  its window dots turn red / yellow / green, Apple style (grey on the
+  others, like inactive windows, until hovered). A counter (`02 / 04`) sits above.
 
 ### ASCII background
 

@@ -1,0 +1,8 @@
+# Deploy as a static site: index.html, css/, js/.
+# server.mjs is the local Claude planner (npm start); without it and the
+# package files, Vercel doesn't try to run the site as a Node server.
+server.mjs
+package.json
+package-lock.json
+node_modules
+refs

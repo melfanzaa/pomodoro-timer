@@ -484,6 +484,7 @@ function startFocus() {
   $('focus').classList.remove('paused');
   setText($('fPause').firstChild, 'Pause ');
   setText($('fLabel'), `Focus / Session ${pad(S.session)} / ${fmtShort(S.focusMin * 60)}`);
+  setDiscLabel(`Pomodoro / Focus / Session ${pad(S.session)} / ${fmtShort(S.focusMin * 60)}`.toUpperCase());
   showPlan();
   requestClaudePlan();
   setBar('Focus', ['Session', pad(S.session)], ['Length', mmss(S.phaseLen)]);
@@ -492,12 +493,47 @@ function startFocus() {
   beep([523, 659]);
 }
 
+/* ---------- The record ----------
+ * Geometry (SVG units): record centre C, tonearm pivot P. The needle sits on
+ * the outer groove at the start and reaches the label at the end; the arm
+ * angle for a groove radius r comes from the triangle C-P-needle. */
+const DISC = { cx: 320, cy: 320, px: 680, py: 70, arm: 420, rOut: 278, rIn: 172 };
+(function buildDisc() {
+  const g = $('discGrooves');
+  let html = '';
+  for (let r = 170, i = 0; r <= 286; r += 4, i++) html += `<circle cx="320" cy="320" r="${r}" class="${i % 3 ? 'groove' : 'groove g2'}"/>`;
+  // Sheen: two bright groove arcs opposite each other, so the spin shows.
+  for (const a0 of [-62, 118]) {
+    for (let r = 178; r <= 282; r += 8) {
+      const a = (a0 * Math.PI) / 180, b = ((a0 + 26) * Math.PI) / 180;
+      const x1 = 320 + r * Math.cos(a), y1 = 320 + r * Math.sin(a), x2 = 320 + r * Math.cos(b), y2 = 320 + r * Math.sin(b);
+      html += `<path class="sheen" d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
+    }
+  }
+  g.innerHTML = html;
+})();
+function armAngle(p) {
+  const { cx, cy, px, py, arm, rOut, rIn } = DISC;
+  const r = rOut - (rOut - rIn) * Math.min(1, Math.max(0, p));
+  const d = Math.hypot(cx - px, cy - py);
+  const alpha = Math.acos((d * d + arm * arm - r * r) / (2 * d * arm));
+  return (Math.atan2(cy - py, cx - px) - alpha) * 180 / Math.PI;
+}
+function setDiscLabel(text) {
+  // Repeat the label round the ring (~74 characters fill it at this size).
+  let s = '';
+  while (s.length < 74) s += text + '  /  ';
+  setText($('discRingText'), s.slice(0, 74));
+}
+
 function renderFocus() {
   const left = S.phaseLen - (S.vt - S.phaseStart);
   if (left <= 0) return startBreak();
   const t = mmss(left);
   setText($('fCountdown'), t);
-  $('fProgress').style.transform = `scaleX(${left / S.phaseLen})`;
+  const p = 1 - left / S.phaseLen;
+  $('fProgress').style.strokeDashoffset = String(1 - p);
+  $('tonearm').setAttribute('transform', `translate(${DISC.px} ${DISC.py}) rotate(${armAngle(p).toFixed(2)})`);
   document.title = `${t} · Focus${S.paused ? ' (paused)' : ''}`;
 }
 

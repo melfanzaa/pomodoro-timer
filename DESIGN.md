@@ -120,10 +120,17 @@ orange accent; a few more blink among the trees). The pines shrink to fit
 the free rows; with fewer than 4 free rows (short windows, phones) the
 forest is not drawn, so it never sits behind text or buttons. The field is
 left out of the forest band. Reduced motion: still, cat sitting.
-- **02 Focus** — one giant countdown (`clamp(96px, 21vw, 380px)`), a 1px
-  progress line, and a preview of the next break's plan with the coach's
-  reason. Controls: Pause (Space), Break now (B), End session. Paused dims
-  the countdown. No coach animation here: focus time stays still.
+- **02 Focus** — the countdown is an **old vinyl record** (SVG, left; info
+  column right; stacked on portrait screens). The record spins at 33⅓ rpm
+  (1.8 s a turn) with two bright groove arcs so the turn shows; 1px grooves
+  on `#0e0e0e`; a dark label with an orange ring, the session written round
+  it, turning with the disc; the countdown (84 units, mono) stays upright in
+  the middle. Progress: the tonearm travels from the outer groove to the
+  label over the session, and an orange arc fills the rim clockwise from
+  12 o'clock. Paused: the disc stops and the countdown dims. Reduced
+  motion: no spin. Beside it: the session label, the next break's plan with
+  the coach's reason, and Pause (Space), Break now (B), End session. No
+  coach animation here: focus time stays calm.
 - **03 Break** — starts automatically when focus ends (two-tone beep). The
   three-column break layout, one stretch at a time from the coach's plan; the
   plan list ticks off (done = struck, now = orange square). Controls: Pause

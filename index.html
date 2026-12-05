@@ -124,9 +124,32 @@
   <!-- 02 Focus -->
   <main class="view focus" id="focus" hidden>
     <div class="focus-inner">
+      <!-- The countdown as an old vinyl record: it spins while you focus, the
+           tonearm travels from the outer groove to the label, and the rim
+           fills in orange. Grooves are added by app.js. -->
+      <svg class="disc" id="disc" viewBox="0 0 760 640" aria-labelledby="fCountdown">
+        <circle class="disc-track" cx="320" cy="320" r="306"/>
+        <circle class="disc-prog" id="fProgress" cx="320" cy="320" r="306" pathLength="1" transform="rotate(-90 320 320)"/>
+        <g class="disc-spin">
+          <circle class="disc-body" cx="320" cy="320" r="292"/>
+          <g id="discGrooves"></g>
+          <circle class="disc-label" cx="320" cy="320" r="160"/>
+          <path id="discRing" d="M 320 320 m -140 0 a 140 140 0 1 1 280 0 a 140 140 0 1 1 -280 0" fill="none"/>
+          <text class="disc-ringtext"><textPath href="#discRing" id="discRingText"></textPath></text>
+          <circle class="disc-hole" cx="320" cy="320" r="7"/>
+        </g>
+        <text class="disc-time" id="fCountdown" role="timer" x="320" y="322">25:00</text>
+        <g class="tonearm" id="tonearm">
+          <rect class="arm-weight" x="-62" y="-11" width="34" height="22"/>
+          <line class="arm-rod" x1="-30" y1="0" x2="392" y2="0"/>
+          <path class="arm-head" d="M 388 -9 L 424 -9 L 430 0 L 424 9 L 388 9 Z"/>
+          <circle class="arm-tip" cx="420" cy="0" r="3"/>
+        </g>
+        <circle class="arm-base" cx="680" cy="70" r="28"/>
+        <circle class="arm-base-in" cx="680" cy="70" r="9"/>
+      </svg>
+      <div class="focus-side">
       <span class="label" id="fLabel">Focus / Session 01</span>
-      <div class="big" id="fCountdown" role="timer">25:00</div>
-      <div class="progress"><i id="fProgress"></i></div>
       <div class="focus-meta">
         <div>
           <span class="label" id="fNextLabel">Next break</span>
@@ -138,6 +161,7 @@
           <button class="btn" type="button" id="fBreak">Break now <kbd>B</kbd></button>
           <button class="btn ghost" type="button" id="fEnd">End session</button>
         </div>
+      </div>
       </div>
     </div>
   </main>

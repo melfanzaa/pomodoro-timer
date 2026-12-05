@@ -105,12 +105,6 @@ kbd {
   text-transform: uppercase;
   color: var(--dim);
 }
-.progress { height: 1px; background: var(--line); position: relative; }
-.progress i {
-  position: absolute; inset: 0 auto 0 0; width: 100%;
-  background: var(--accent);
-  transform-origin: left center;
-}
 
 /* ---------- Buttons: square, 1px, mono. Only things you can press look like this. ---------- */
 .btn {
@@ -358,15 +352,40 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
 
 /* ---------- Focus ---------- */
 .focus { display: flex; justify-content: center; align-items: center; }
-.focus-inner { width: min(1280px, 100%); padding: 4vh 5vw; display: flex; flex-direction: column; gap: 3.5vh; }
-.big {
-  font-size: clamp(96px, 21vw, 380px);
-  line-height: 0.85;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
+.focus-inner {
+  width: min(1440px, 100%); padding: 4vh 5vw;
+  display: grid; grid-template-columns: auto minmax(280px, 1fr); align-items: center; gap: 4vw;
 }
-.focus.paused .big { color: var(--dim); }
-.focus-meta { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; padding-top: 1vh; }
+.focus-side { display: flex; flex-direction: column; gap: 3.5vh; min-width: 0; }
+.focus-meta { display: flex; flex-direction: column; gap: 4vh; }
+
+/* The record. Flat fills and 1px grooves; the label carries the session in
+   orange-ringed type that turns with the disc; the countdown stays upright. */
+.disc { display: block; width: min(calc(78vh * 760 / 640), 58vw); height: auto; overflow: visible; }
+.disc-track { fill: none; stroke: var(--line); stroke-width: 1; }
+.disc-prog { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.disc-body { fill: #0e0e0e; stroke: #2e2e2e; stroke-width: 1.5; }
+.groove { fill: none; stroke: #1a1a1a; stroke-width: 1; }
+.groove.g2 { stroke: #232323; }
+.sheen { fill: none; stroke: #3a3a3a; stroke-width: 1.2; }
+.disc-label { fill: #121212; stroke: var(--accent); stroke-width: 1.5; }
+.disc-ringtext { font-family: var(--mono); font-size: 13px; letter-spacing: 3px; fill: var(--dim); }
+.disc-hole { fill: var(--bg); stroke: #3a3a3a; stroke-width: 1; }
+.disc-time {
+  font-family: var(--mono); font-size: 84px; letter-spacing: -0.04em; fill: var(--fg);
+  text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums;
+}
+.focus.paused .disc-time { fill: var(--dim); }
+.disc-spin { transform-box: view-box; transform-origin: 320px 320px; animation: disc-spin 1.8s linear infinite; } /* 33⅓ rpm */
+.focus.paused .disc-spin { animation-play-state: paused; }
+@keyframes disc-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .disc-spin { animation: none; } }
+.arm-rod { stroke: #8a8a8a; stroke-width: 3; stroke-linecap: square; }
+.arm-weight { fill: #1a1a1a; stroke: #6a6a6a; stroke-width: 1.5; }
+.arm-head { fill: #141414; stroke: var(--accent); stroke-width: 1.5; }
+.arm-tip { fill: var(--accent); }
+.arm-base { fill: #141414; stroke: #4a4a4a; stroke-width: 1.5; }
+.arm-base-in { fill: #2a2a2a; stroke: #6a6a6a; stroke-width: 1; }
 .next { font-size: clamp(16px, 1.4vw, 24px); margin-top: 10px; text-transform: uppercase; letter-spacing: 0.02em; }
 .why { font-size: 14px; color: var(--dim); margin-top: 8px; line-height: 1.6; max-width: 64ch; }
 
@@ -442,7 +461,9 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
   body:has(#break:not([hidden])):has(.camfloat:not([hidden]).collapsed) .stretch { padding-right: 160px; }
   .cards { --card-w: min(300px, 78vw); gap: 14px; }
 
-  .big { font-size: clamp(80px, 26vw, 260px); }
+  .focus-inner { grid-template-columns: 1fr; gap: 3vh; justify-items: center; }
+  .focus-side { width: 100%; }
+  .disc { width: min(100%, calc(52vh * 760 / 640)); }
 
   .break-view { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
   .col + .col { border-left: 0; border-top: 1px solid var(--line); }

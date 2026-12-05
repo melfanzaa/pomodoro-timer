@@ -229,8 +229,7 @@ function selectCard(i, { scroll = true } = {}) {
 function ratioBar(fSec, bSec) {
   const W = 24;
   const nb = Math.max(1, Math.min(W - 1, Math.round(W * bSec / (fSec + bSec))));
-  const pct = Math.round(100 * fSec / (fSec + bSec));
-  return `<b>${'█'.repeat(W - nb)}</b><em>${'█'.repeat(nb)}</em>  ${pct}/${100 - pct}`;
+  return `<b>${'█'.repeat(W - nb)}</b><em>${'█'.repeat(nb)}</em>`;
 }
 function syncCards() {
   const i = cardIndex();

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<canvas id="ascii" aria-hidden="true"></canvas>
 <div class="app">
   <header class="bar top">
     <span class="cell mode"><span class="dot"></span><span id="mode">Pomodoro · Setup</span></span>
@@ -26,40 +27,58 @@
       <h1 class="title">Pick your focus / break rhythm</h1>
       <p class="suggest" id="suggestNote"></p>
 
-      <div class="options" role="radiogroup" aria-label="Focus and break length">
-        <label class="opt">
+      <div class="cards-head">
+        <span class="label" id="cardCount" aria-live="polite">01 / 04</span>
+        <span class="label cards-hint">Swipe, drag or use ← → to browse</span>
+        <span class="cards-nav">
+          <button class="btn arrow" type="button" id="prevCard" aria-label="Previous rhythm">←</button>
+          <button class="btn arrow" type="button" id="nextCard" aria-label="Next rhythm">→</button>
+        </span>
+      </div>
+      <div class="cards" id="cards" role="radiogroup" aria-label="Focus and break length">
+        <label class="rcard">
           <input type="radio" name="rhythm" value="25-5" aria-label="Classic: 25 minutes focus, 5 minutes break">
-          <span class="box" aria-hidden="true"></span>
-          <span class="nums">25<i>/</i>5<small>min</small></span>
-          <span class="o-name">Classic</span>
-          <span class="o-desc">Short tasks, email, admin</span>
-          <span class="tag" data-tag="25-5" hidden>Suggested</span>
-        </label>
-        <label class="opt">
-          <input type="radio" name="rhythm" value="50-10" aria-label="Deep work: 50 minutes focus, 10 minutes break">
-          <span class="box" aria-hidden="true"></span>
-          <span class="nums">50<i>/</i>10<small>min</small></span>
-          <span class="o-name">Deep work</span>
-          <span class="o-desc">Writing, coding, design</span>
-          <span class="tag" data-tag="50-10" hidden>Suggested</span>
-        </label>
-        <label class="opt">
-          <input type="radio" name="rhythm" value="90-20" aria-label="Flow: 90 minutes focus, 20 minutes break">
-          <span class="box" aria-hidden="true"></span>
-          <span class="nums">90<i>/</i>20<small>min</small></span>
-          <span class="o-name">Flow</span>
-          <span class="o-desc">One big problem, no interruptions</span>
-          <span class="tag" data-tag="90-20" hidden>Suggested</span>
-        </label>
-        <label class="opt">
-          <input type="radio" name="rhythm" value="custom" aria-label="Custom rhythm">
-          <span class="box" aria-hidden="true"></span>
-          <span class="nums">
-            <input type="text" class="clock" id="cFocus" value="40:00" placeholder="mm:ss" maxlength="6" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Custom focus length, minutes and seconds" aria-describedby="clockHint"><i>/</i><input type="text" class="clock" id="cBreak" value="08:00" placeholder="mm:ss" maxlength="6" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Custom break length, minutes and seconds" aria-describedby="clockHint">
+          <span class="rc-bar" aria-hidden="true"><span class="rc-path">~/rhythm/classic</span><span class="rc-mark"></span></span>
+          <span class="rc-body">
+            <span class="rc-top"><span class="rc-idx">01</span><span class="tag" data-tag="25-5" hidden>Suggested</span></span>
+            <span class="nums">25<i>/</i>5<small>min</small></span>
+            <span class="rc-ratio" data-f="25" data-b="5" aria-hidden="true"></span>
+            <span class="o-name">Classic</span>
+            <span class="o-desc">Short tasks, email, admin</span>
           </span>
-          <span class="o-name">Custom</span>
-          <span class="o-desc" id="clockHint">mm:ss · 05:00 is 5 min, 00:30 is 30 sec</span>
-          <span class="tag" data-tag="custom" hidden>Suggested</span>
+        </label>
+        <label class="rcard">
+          <input type="radio" name="rhythm" value="50-10" aria-label="Deep work: 50 minutes focus, 10 minutes break">
+          <span class="rc-bar" aria-hidden="true"><span class="rc-path">~/rhythm/deep-work</span><span class="rc-mark"></span></span>
+          <span class="rc-body">
+            <span class="rc-top"><span class="rc-idx">02</span><span class="tag" data-tag="50-10" hidden>Suggested</span></span>
+            <span class="nums">50<i>/</i>10<small>min</small></span>
+            <span class="rc-ratio" data-f="50" data-b="10" aria-hidden="true"></span>
+            <span class="o-name">Deep work</span>
+            <span class="o-desc">Writing, coding, design</span>
+          </span>
+        </label>
+        <label class="rcard">
+          <input type="radio" name="rhythm" value="90-20" aria-label="Flow: 90 minutes focus, 20 minutes break">
+          <span class="rc-bar" aria-hidden="true"><span class="rc-path">~/rhythm/flow</span><span class="rc-mark"></span></span>
+          <span class="rc-body">
+            <span class="rc-top"><span class="rc-idx">03</span><span class="tag" data-tag="90-20" hidden>Suggested</span></span>
+            <span class="nums">90<i>/</i>20<small>min</small></span>
+            <span class="rc-ratio" data-f="90" data-b="20" aria-hidden="true"></span>
+            <span class="o-name">Flow</span>
+            <span class="o-desc">One big problem, no interruptions</span>
+          </span>
+        </label>
+        <label class="rcard">
+          <input type="radio" name="rhythm" value="custom" aria-label="Custom rhythm">
+          <span class="rc-bar" aria-hidden="true"><span class="rc-path">~/rhythm/custom</span><span class="rc-mark"></span></span>
+          <span class="rc-body">
+            <span class="rc-top"><span class="rc-idx">04</span><span class="tag" data-tag="custom" hidden>Suggested</span></span>
+            <span class="nums"><input type="text" class="clock" id="cFocus" value="40:00" placeholder="mm:ss" maxlength="6" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Custom focus length, minutes and seconds" aria-describedby="clockHint"><i>/</i><input type="text" class="clock" id="cBreak" value="08:00" placeholder="mm:ss" maxlength="6" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Custom break length, minutes and seconds" aria-describedby="clockHint"></span>
+            <span class="rc-ratio" data-f="40" data-b="8" aria-hidden="true"></span>
+            <span class="o-name">Custom</span>
+            <span class="o-desc" id="clockHint">mm:ss · 05:00 is 5 min, 00:30 is 30 sec</span>
+          </span>
         </label>
       </div>
       <p class="field-error" id="customError" role="alert"></p>
@@ -160,6 +179,7 @@
   </footer>
 </div>
 
+<script src="js/ascii.js"></script>
 <script src="js/stretches.js"></script>
 <script src="js/planner.js"></script>
 <script src="js/coach.js"></script>

@@ -53,8 +53,10 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
 
 - **1px rules** for all UI structure (`--line`). Frame lines extend to the
   viewport edges, like the panel grid in ref 03.
-- **No cards.** No boxes with backgrounds, no rounded containers. Regions are
-  separated by rules, not surfaces.
+- **Few boxes.** Regions are separated by rules, not surfaces; no rounded
+  containers. The one exception is the setup rhythm picker: its options are
+  **terminal-window cards** (see 01 Setup), 1px frames on the page colour,
+  never a lighter fill.
 - Corners are square. `border-radius: 0` everywhere in the product UI.
 - **Live marker = solid orange square.** Never use `▸`, `›`, or chevrons as
   decoration: they read as disclosure toggles and promise a click that does
@@ -68,12 +70,27 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
 
 - **01 Setup** — pick a focus / break rhythm. Three presets
   (`25/5 Classic`, `50/10 Deep work`, `90/20 Flow`) plus **Custom** (focus
-  5–180 min, break 1–60 min, whole numbers, validated inline). One preset
+  typed as mm:ss, focus 00:10–180:00, break 00:10–60:00, validated inline). One preset
   carries a `SUGGESTED` tag and a one-line reason:
   - first visit: by time of day (morning → 50/10, afternoon/evening → 25/5);
   - returning: the rhythm used last time.
-  Options are full-width rows split by 1px rules (a radio group, not
-  cards): hollow square → orange square when selected.
+  Options are **cards in a sideways strip** (a radio group): each card is a
+  terminal window — a title bar with a path (`~/rhythm/classic`) and a
+  `[ ]` / `[x]` mark, then index, the numbers, a focus:break bar drawn in
+  block characters (grey focus, orange break), name and use. Cards are
+  320 px (min(300px, 78vw) on phones) and snap to the centre. The card in
+  the middle is the selected one: swipe (touch / trackpad), drag (mouse),
+  ← → keys or the arrow buttons move it, and clicking a card brings it to
+  the middle. Unselected cards sit at 55% opacity; the selected card gets an
+  orange frame and an orange title bar. A counter (`02 / 04`) sits above.
+
+### ASCII background
+
+Behind every screen, a fixed canvas draws a slow field of characters
+(` .·:-=+*#`, 16 px cells, ~12 fps) from a few moving sine waves, like a
+terminal idling. Contrast stays very low (greys `#141414`–`#363636`) so text
+always reads first; it brightens a little around the pointer, dims further
+on the break screen, and is a single still frame under reduced motion.
 - **02 Focus** — one giant countdown (`clamp(96px, 21vw, 380px)`), a 1px
   progress line, and a preview of the next break's plan with the coach's
   reason. Controls: Pause (Space), Break now (B), End session. Paused dims

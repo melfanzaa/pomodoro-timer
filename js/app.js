@@ -95,6 +95,7 @@ function setFooter(hint, keys) {
 function show(screen) {
   S.screen = screen;
   for (const id of ['setup', 'focus', 'break']) $(id).hidden = id !== screen;
+  document.body.dataset.screen = screen; // lets the ASCII background dim on breaks
 }
 
 /* ---------- 01 Setup ---------- */
@@ -153,6 +154,7 @@ function readRhythm() {
 }
 
 function updatePreview() {
+  syncCards();
   const r = readRhythm();
   if (r.id !== 'custom') { setText($('customError'), ''); $('cFocus').removeAttribute('aria-invalid'); $('cBreak').removeAttribute('aria-invalid'); }
   if (!r.ok) { setText($('planPreview'), ''); return; }
@@ -174,6 +176,7 @@ function enterSetup() {
   }
   const radio = document.querySelector(`input[name="rhythm"][value="${sug.id}"]`);
   if (radio) radio.checked = true;
+  requestAnimationFrame(() => centerCard(cardIndex(), false));
   setBar('Pomodoro · Setup', ['Sessions today', pad(store.days[today()] || 0)], ['Rhythm', '—']);
   standBox.checked = !!store.standCheck && !standBox.disabled;
   setText($('standError'), '');
@@ -184,6 +187,97 @@ function enterSetup() {
   document.title = 'Pomodoro';
   updatePreview();
 }
+
+/* ---------- Rhythm cards: swipe / drag / arrows ----------
+ * The cards scroll sideways with snap. Whatever settles in the middle is
+ * selected; clicking a card or pressing ← → selects it and scrolls it there. */
+const cardsEl = $('cards');
+const cards = [...cardsEl.querySelectorAll('.rcard')];
+const cardIndex = () => Math.max(0, cards.findIndex(c => c.querySelector('input[name="rhythm"]').checked));
+
+function centerCard(i, smooth = true) {
+  const c = cards[i];
+  if (!c) return;
+  const left = c.offsetLeft - (cardsEl.clientWidth - c.offsetWidth) / 2;
+  cardsEl.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+}
+function selectCard(i, { scroll = true } = {}) {
+  i = Math.max(0, Math.min(cards.length - 1, i));
+  const radio = cards[i].querySelector('input[name="rhythm"]');
+  if (!radio.checked) { radio.checked = true; updatePreview(); }
+  if (scroll) centerCard(i);
+}
+// Card nearest the middle of the strip.
+function middleCard() {
+  const mid = cardsEl.scrollLeft + cardsEl.clientWidth / 2;
+  let best = 0, bestD = Infinity;
+  cards.forEach((c, i) => {
+    const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
+}
+// Focus : break as 24 block characters: grey for focus, orange for break.
+function ratioBar(fSec, bSec) {
+  const W = 24;
+  const nb = Math.max(1, Math.min(W - 1, Math.round(W * bSec / (fSec + bSec))));
+  const pct = Math.round(100 * fSec / (fSec + bSec));
+  return `<b>${'█'.repeat(W - nb)}</b><em>${'█'.repeat(nb)}</em>  ${pct}/${100 - pct}`;
+}
+function syncCards() {
+  const i = cardIndex();
+  setText($('cardCount'), `${String(i + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`);
+  $('prevCard').disabled = i === 0;
+  $('nextCard').disabled = i === cards.length - 1;
+  cards.forEach((c) => {
+    const bar = c.querySelector('.rc-ratio');
+    let f = Number(bar.dataset.f) * 60, b = Number(bar.dataset.b) * 60;
+    if (c.querySelector('#cFocus')) {
+      const pf = parseClock($('cFocus').value), pb = parseClock($('cBreak').value);
+      if (pf > 0 && pb > 0) { f = pf; b = pb; }
+    }
+    const html = ratioBar(f, b);
+    if (bar.innerHTML !== html) bar.innerHTML = html;
+  });
+}
+
+// When a swipe / trackpad scroll settles, select the card in the middle.
+let settleTimer = 0;
+cardsEl.addEventListener('scroll', () => {
+  if (cardsEl.classList.contains('dragging')) return;
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => selectCard(middleCard(), { scroll: false }), 120);
+}, { passive: true });
+
+// Mouse drag (touch and trackpads scroll natively).
+let drag = null;
+cardsEl.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('input.clock')) return;
+  drag = { x: e.clientX, left: cardsEl.scrollLeft, moved: false };
+});
+addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (!drag.moved && Math.abs(dx) > 5) { drag.moved = true; cardsEl.classList.add('dragging'); }
+  if (drag.moved) cardsEl.scrollLeft = drag.left - dx;
+});
+addEventListener('pointerup', () => {
+  if (!drag) return;
+  const moved = drag.moved;
+  drag = null;
+  if (!moved) return;
+  cardsEl.classList.remove('dragging');
+  selectCard(middleCard());
+  // A drag ends with a click on the card under the pointer: ignore that one.
+  cardsEl.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
+});
+
+// Clicking a card (or arrow keys inside the radio group) selects it: bring it to the middle.
+cardsEl.addEventListener('change', (e) => {
+  if (e.target.name === 'rhythm') centerCard(cardIndex());
+});
+$('prevCard').addEventListener('click', () => selectCard(cardIndex() - 1));
+$('nextCard').addEventListener('click', () => selectCard(cardIndex() + 1));
 
 $('setupForm').addEventListener('change', updatePreview);
 $('setupForm').addEventListener('input', updatePreview);
@@ -566,6 +660,10 @@ document.addEventListener('keydown', (e) => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
   if (e.key === ' ' && !typing && e.target.tagName !== 'BUTTON') { e.preventDefault(); togglePause(); }
   else if (typing) return;
+  else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.screen === 'setup' && e.target.name !== 'rhythm') {
+    e.preventDefault();
+    selectCard(cardIndex() + (e.key === 'ArrowRight' ? 1 : -1));
+  }
   else if ((e.key === 'b' || e.key === 'B') && S.screen === 'focus') startBreak();
   else if ((e.key === 'n' || e.key === 'N') && S.screen === 'break') nextStretch();
   else if (e.key === 'Enter' && S.screen === 'break' && S.done && e.target.tagName !== 'BUTTON') startFocus();

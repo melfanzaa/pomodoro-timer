@@ -10,6 +10,9 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
+/* ASCII background (js/ascii.js): fixed behind everything, never interactive. */
+#ascii { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+body[data-screen="break"] #ascii { opacity: 0.45; }
 html, body { height: 100%; background: var(--bg); color: var(--fg); }
 body {
   font-family: var(--mono);
@@ -18,6 +21,7 @@ body {
 }
 
 .app {
+  position: relative; z-index: 1;
   height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr auto;
@@ -148,55 +152,79 @@ kbd {
 .suggest::before { content: ""; width: 8px; height: 8px; background: var(--accent); flex: none; }
 .suggest span { color: var(--dim); }
 
-/* One grid for all rows (rows are subgrids), so the numbers column is as wide
-   as its widest entry, e.g. "00:10 / 00:15" at 48px, and every row lines up. */
-.options {
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: 28px max-content max-content minmax(0, 1fr) auto;
-  column-gap: 32px;
+/* ---------- Rhythm cards ----------
+   Terminal windows in a row: a 1px frame, a title bar with a path and a
+   [x] mark, and a body. Scrolls sideways with snap (swipe, drag, ← →); the
+   card that settles in the middle is the selected one. */
+.cards-head { display: flex; align-items: center; gap: 20px; }
+.cards-head .cards-hint { flex: 1; }
+.cards-nav { display: flex; gap: 8px; }
+.btn.arrow { min-width: 44px; justify-content: center; padding: 0 12px; }
+.btn.arrow:disabled { opacity: 0.35; cursor: default; }
+
+.cards {
+  --card-w: 320px; flex: none; /* never squash the cards in the setup column */
+  display: flex; gap: 20px;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 6px calc(50% - var(--card-w) / 2);
+  cursor: grab;
 }
-.opt {
-  position: relative;
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-  row-gap: 20px;
-  padding: 22px 20px;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  transition: background-color 150ms ease-out;
+.cards::-webkit-scrollbar { display: none; }
+.cards.dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+
+.rcard {
+  position: relative; flex: none; width: var(--card-w);
+  scroll-snap-align: center;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--line-2); background: var(--bg);
+  transition: border-color 160ms ease-out, opacity 200ms ease-out;
+  opacity: 0.55;
 }
-@media (hover: hover) and (pointer: fine) { .opt:hover { background: #111; } }
-.opt input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
-.opt .box { width: 16px; height: 16px; border: 1px solid var(--dim); display: grid; place-items: center; }
-.opt .box::after { content: ""; width: 8px; height: 8px; background: var(--accent); transform: scale(0); transition: transform 160ms var(--ease-out); }
-.opt:has(input[type="radio"]:checked) .box { border-color: var(--accent); }
-.opt:has(input[type="radio"]:checked) .box::after { transform: scale(1); }
-.opt:has(input[type="radio"]:focus-visible) { outline: 1px solid var(--accent); outline-offset: -1px; }
-.opt .nums { font-size: clamp(30px, 3vw, 48px); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 0.15em; }
-.opt .nums i { font-style: normal; color: var(--dim); }
-.opt .nums small { font-size: 13px; color: var(--dim); letter-spacing: 0.08em; margin-left: 6px; }
-.opt .o-name { text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; }
-.opt .o-desc { color: var(--dim); font-size: 14px; }
-.opt .tag {
-  font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--accent); border: 1px solid var(--accent); padding: 4px 8px;
+.rcard:has(input:checked) { border-color: var(--accent); opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .rcard:not(:has(input:checked)):hover { opacity: 0.85; border-color: var(--dim); } }
+.rcard input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.rcard:has(input[type="radio"]:focus-visible) { outline: 1px solid var(--fg); outline-offset: 3px; }
+
+.rc-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; border-bottom: 1px solid var(--line-2);
+  font-size: 12px; letter-spacing: 0.06em; color: var(--dim);
 }
-.opt:not(:has(input[type="radio"]:checked)) .o-name,
-.opt:not(:has(input[type="radio"]:checked)) .nums { color: #bdbdbd; }
+.rc-mark::after { content: "[ ]"; }
+.rcard:has(input:checked) .rc-bar { background: var(--accent); color: var(--bg); border-bottom-color: var(--accent); }
+.rcard:has(input:checked) .rc-mark::after { content: "[x]"; }
+
+.rc-body { display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 20px; }
+.rc-top { display: flex; justify-content: space-between; align-items: center; min-height: 24px; }
+.rc-idx { font-size: 12px; letter-spacing: 0.08em; color: var(--dim); }
+.rc-idx::before { content: "#"; }
+.rcard .nums { font-size: 44px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 0.12em; white-space: nowrap; }
+.rcard .nums i { font-style: normal; color: var(--dim); }
+.rcard .nums small { font-size: 13px; color: var(--dim); letter-spacing: 0.08em; margin-left: 6px; }
+.rcard .o-name { text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; }
+.rcard .o-desc { color: var(--dim); font-size: 13px; line-height: 1.5; min-height: 3em; }
+.rcard .tag {
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid var(--accent); padding: 3px 7px;
+}
+.rcard:has(input:checked) .tag { background: transparent; }
+
+/* Focus : break as a bar of block characters (focus grey, break orange). */
+.rc-ratio { font-size: 12px; letter-spacing: 0; line-height: 1; white-space: nowrap; color: var(--dim); }
+.rc-ratio b { font-weight: normal; color: #5a5a5a; }
+.rc-ratio em { font-style: normal; color: var(--accent); }
+
 /* Custom lengths are typed as mm:ss, like the countdown they become. */
-.opt input.clock {
-  width: 5.2ch;
-  font: inherit; color: var(--fg);
-  background: transparent;
-  border: 0; border-bottom: 1px solid var(--line-2);
-  text-align: right;
+.rcard input.clock {
+  width: 5.2ch; font: inherit; font-size: 34px; color: var(--fg);
+  background: transparent; border: 0; border-bottom: 1px solid var(--line-2);
+  text-align: right; cursor: text;
 }
-.opt input.clock::placeholder { color: var(--line-2); }
-.opt input.clock:focus { outline: none; border-bottom-color: var(--accent); }
-.opt input.clock[aria-invalid="true"] { border-bottom-color: var(--accent); color: var(--accent); }
+.rcard input.clock::placeholder { color: var(--line-2); }
+.rcard input.clock:focus { outline: none; border-bottom-color: var(--accent); }
+.rcard input.clock[aria-invalid="true"] { border-bottom-color: var(--accent); color: var(--accent); }
+
 /* Stand-up check toggle: same square box as the rhythm rows. */
 .check {
   display: grid; grid-template-columns: 28px auto 1fr; align-items: center; gap: 20px;
@@ -346,7 +374,6 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
   /* Test speed only: the "60×" flag takes the clock's place on phones. */
   .bar.top:has(.speed:not([hidden])) .cell:last-child { display: none; }
 
-  .options { display: block; }
   .check { grid-template-columns: 24px 1fr; grid-template-areas: "box name" "box desc"; row-gap: 6px; column-gap: 20px; padding: 16px 12px; }
   .check .box { grid-area: box; align-self: start; margin-top: 2px; }
   .check .c-name { grid-area: name; }
@@ -358,12 +385,9 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
   body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .timer { padding-top: 0; }
   body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .stretch { padding-right: 160px; min-height: 150px; }
   body:has(#break:not([hidden])):has(.camfloat:not([hidden]).collapsed) .stretch { padding-right: 160px; }
-  .opt { grid-template-columns: 24px 1fr auto; column-gap: 20px; grid-template-areas: "box nums nums" "box name tag" "box desc desc"; row-gap: 6px; padding: 18px 12px; }
-  .opt .box { grid-area: box; align-self: start; margin-top: 10px; }
-  .opt .nums { grid-area: nums; }
-  .opt .o-name { grid-area: name; }
-  .opt .o-desc { grid-area: desc; }
-  .opt .tag { grid-area: tag; }
+  .cards { --card-w: min(300px, 78vw); gap: 14px; }
+  .cards-head .cards-hint { display: none; }
+  .cards-head { justify-content: space-between; }
 
   .big { font-size: clamp(80px, 26vw, 260px); }
 

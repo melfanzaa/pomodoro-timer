@@ -140,7 +140,9 @@ left out of the forest band. Reduced motion: still, cat sitting.
   valley, sharp crease, lit ridge; middle panel a touch darker) and two soft
   handling creases. It can be picked up and moved anywhere with a mouse or pen (lifts a
   little while held, stays 48px on screen; double-click puts it back; a new
-  session resets it). Touch keeps scrolling the page. Below it: Pause (Space), Break now (B), End session. No
+  session resets it). While it moves, a few small paper scraps come off
+  its torn edge and flutter down (one per ~70px moved, at most 10 in the air,
+  none with reduced motion). Touch keeps scrolling the page. Below it: Pause (Space), Break now (B), End session. No
   coach animation here: focus time stays calm.
 - **03 Break** — starts automatically when focus ends (two-tone beep). The
   three-column break layout, one stretch at a time from the coach's plan.

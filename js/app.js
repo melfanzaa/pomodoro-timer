@@ -455,6 +455,41 @@ addEventListener('resize', () => { if (S.screen === 'focus') tearReceipt(); });
 /* The receipt can be picked up and moved around (mouse / pen; touch keeps
  * scrolling the page). It stays at least 48px on screen, double-click puts it
  * back, and a new session starts it in its place. */
+/* Paper bits: while the receipt is dragged, a few scraps come off its torn
+ * edge and flutter down. Kept sparse: one scrap per ~70px moved, at most 10
+ * in the air, small and short-lived. None with reduced motion. */
+const paperBits = (() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  let travel = 0, live = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  return (wrap, mx, my) => {
+    travel += Math.hypot(mx, my);
+    if (travel < 70 || live >= 10) return;
+    travel = 0;
+    const r = wrap.getBoundingClientRect();
+    // Mostly from the torn bottom edge, sometimes a side.
+    const side = Math.random();
+    const x = side < 0.75 ? r.left + rnd(0.08, 0.92) * r.width : side < 0.875 ? r.left + 2 : r.right - 2;
+    const y = side < 0.75 ? r.bottom - rnd(4, 10) : r.top + rnd(0.3, 0.9) * r.height;
+    const el = document.createElement('i');
+    el.className = 'paper-bit';
+    const w = rnd(3, 7), h = rnd(2, 5);
+    el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;` +
+      `clip-path:polygon(${rnd(0, 30)}% 0,100% ${rnd(0, 40)}%,${rnd(70, 100)}% 100%,0 ${rnd(50, 100)}%)`;
+    document.body.appendChild(el);
+    live++;
+    // Thrown a little against the drag, then gravity and a side-to-side flutter.
+    const vx = -mx * rnd(0.6, 1.4) + rnd(-20, 20), fall = rnd(70, 130), dur = rnd(900, 1400);
+    const spin = rnd(-540, 540), sway = rnd(8, 18) * (Math.random() < 0.5 ? -1 : 1);
+    el.animate([
+      { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${vx * 0.4 + sway}px,${fall * 0.25}px) rotate(${spin * 0.35}deg)`, opacity: 1, offset: 0.3 },
+      { transform: `translate(${vx * 0.7 - sway}px,${fall * 0.6}px) rotate(${spin * 0.7}deg)`, opacity: 0.8, offset: 0.65 },
+      { transform: `translate(${vx + sway * 0.5}px,${fall}px) rotate(${spin}deg)`, opacity: 0 },
+    ], { duration: dur, easing: 'cubic-bezier(.3,.1,.6,1)' }).onfinish = () => { el.remove(); live--; };
+  };
+})();
+
 const receiptDrag = (() => {
   const wrap = document.querySelector('.receipt-wrap');
   let dx = 0, dy = 0, start = null;
@@ -474,8 +509,10 @@ const receiptDrag = (() => {
   });
   wrap.addEventListener('pointermove', (e) => {
     if (!start) return;
+    const px = dx, py = dy;
     dx = e.clientX - start.x; dy = e.clientY - start.y;
     clamp(); apply();
+    paperBits(wrap, dx - px, dy - py);
   });
   const drop = () => { if (!start) return; start = null; wrap.classList.remove('dragging'); };
   wrap.addEventListener('pointerup', drop);

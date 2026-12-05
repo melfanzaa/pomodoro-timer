@@ -537,17 +537,18 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
    dim, struck) and CUT TO: at the bottom right. */
 .script-wrap { width: 100%; }
 .script {
-  --ink: var(--fg); --ink-2: var(--dim);
+  /* Inverted: the one light surface, like a selected terminal block. */
+  --ink: var(--bg); --ink-2: #6b6b6b; --rule: #cfcfcf;
   position: relative; color: var(--ink);
   padding: 24px 26px 20px 52px;
   font-family: var(--mono);
-  background: var(--card); border: 1px solid var(--line-2);
+  background: var(--fg);
   display: flex; flex-direction: column; gap: 14px;
 }
-.brad { position: absolute; left: 20px; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line-2); }
+.brad { position: absolute; left: 20px; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ink-2); }
 .brad:nth-of-type(1) { top: 18%; }
 .brad:nth-of-type(2) { bottom: 18%; }
-.s-top { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.s-top { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
 .s-top #bScene { color: var(--ink); }
 .s-cue { align-self: center; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); margin-top: 6px; }
 .script .countdown {
@@ -556,7 +557,7 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
 }
 .script .s-paren { align-self: center; display: block; font-size: 13px; color: var(--ink-2); text-transform: none; letter-spacing: 0.02em; }
 .script .s-paren .v { color: var(--ink); }
-.script .progress { height: 1px; background: var(--line); position: relative; margin: 4px 0; }
+.script .progress { height: 1px; background: var(--rule); position: relative; margin: 4px 0; }
 .script .progress i { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--accent); transform-origin: left center; }
 .script .stand p { font-size: 13px; color: var(--ink-2); }
 .script .stand.seated #bStandText { color: var(--accent); }
@@ -566,8 +567,8 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
 }
 .script .plan li { position: relative; display: block; counter-increment: shot; }
 .script .plan li::before { content: counter(shot, decimal-leading-zero) "  "; width: auto; height: auto; border: 0; background: none; color: var(--ink-2); }
-.script .plan li.done { color: #555; text-decoration: line-through; }
-.script .plan li.done::before { background: none; color: #555; }
+.script .plan li.done { color: #a0a0a0; text-decoration: line-through; }
+.script .plan li.done::before { background: none; color: #a0a0a0; }
 .script .plan li.now { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
 .script .plan li.now::after { content: "→"; position: absolute; left: -24px; top: 0; color: var(--accent); }
 .script .why { color: var(--ink-2); font-size: 12.5px; line-height: 1.5; margin: 0; max-width: none; }

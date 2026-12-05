@@ -141,9 +141,10 @@ left out of the forest band. Reduced motion: still, cat sitting.
 - **03 Break** — starts automatically when focus ends (two-tone beep). The
   three-column break layout, one stretch at a time from the coach's plan.
   The timer column is a **screenplay page**, also in the design system's
-  language: card fill with a 1px `--line-2` frame, mono type, two hollow 1px
-  brads in the left margin (same circles as the card window dots), no
-  shadow or tilt — the screenplay comes from the layout. On it: a scene heading
+  language, inverted: the one light surface (`--fg` fill, `--bg` ink, grey
+  `#6b6b6b` secondary, `#cfcfcf` rules), mono type, two hollow 1px brads in
+  the left margin (same circles as the card window dots), no shadow, tilt or
+  grain — the screenplay comes from the layout. On it: a scene heading
   per stretch (`INT. YOUR DESK / SHOULDERS`, page number = stretch number),
   `BACK TO WORK IN` centred like a character cue, the countdown as the line,
   `(this stretch 1:12 / rep 1)` as a parenthetical, a 1px progress

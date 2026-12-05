@@ -488,10 +488,12 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
 /* ---------- Next-break receipt ----------
    A receipt drawn in the design system's own language, not a photo of one:
    card fill (`--card`), mono type, fg / dim, 1px dashed rules, flat 1px
-   folds, no shadow, no tilt, no texture. What makes it a receipt is its
+   folds, a soft drop shadow, no tilt, no texture. What makes it a receipt is its
    shape: an even printer cut along the top and a ragged tear along the
    bottom (clip-path from tearReceipt() in app.js). */
-.receipt-wrap { max-width: 380px; }
+/* Shadow sits on the wrapper: the receipt's clip-path would cut a box-shadow
+   off, a drop-shadow filter follows the torn outline instead. */
+.receipt-wrap { max-width: 380px; filter: drop-shadow(0 18px 24px rgba(0,0,0,.6)) drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
 .receipt {
   --ink: var(--fg); --ink-2: var(--dim);
   position: relative; color: var(--ink);

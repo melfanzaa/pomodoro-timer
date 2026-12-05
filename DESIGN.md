@@ -131,7 +131,7 @@ left out of the forest band. Reduced motion: still, cat sitting.
   motion: no spin. Beside it: the session label, the next break's plan
   printed as a **receipt**, drawn in the design system's own language (card
   fill `--card`, mono, fg / dim, 1px dashed rules, orange TOTAL; no paper
-  colour, grain, shadow or tilt — the shape makes it a receipt): header
+  colour, grain or tilt; a soft drop shadow lifts it off the page — the shape makes it a receipt): header
   `POMODORO COACH / BREAK PLAN`, session and time, one stretch per row
   (`01  NAME ... 01:15`), TOTAL, the coach's reason, planner, a barcode and
   `STAND UP / STRETCH / COME BACK`. A printer cut along the top, a ragged hand

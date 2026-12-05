@@ -142,7 +142,7 @@ kbd {
 
 /* ---------- Setup ---------- */
 .setup { overflow-y: auto; overflow-x: hidden; display: flex; justify-content: center; }
-.setup-inner { width: min(1080px, 100%); padding: 6vh 4vw 4vh; display: flex; flex-direction: column; gap: 3vh; }
+.setup-inner { container-type: inline-size; width: min(1400px, 100%); padding: 6vh 4vw 4vh; display: flex; flex-direction: column; gap: 3vh; }
 .title {
   font-size: clamp(28px, 3.4vw, 56px);
   font-weight: 500;
@@ -163,22 +163,28 @@ kbd {
 .btn.arrow:disabled { opacity: 0.35; cursor: default; }
 
 .cards {
-  --card-w: 320px; flex: none; /* never squash the cards in the setup column */
+  /* Four cards fill the column exactly when the window is ≥ ~1200 px wide;
+     narrower, they keep 264 px and the row scrolls. */
+  --card-w: clamp(264px, (100cqw - 61px) / 4, 340px); /* cqw: the setup column */
+  flex: none; /* never squash the cards in the setup column */
   display: flex; gap: 20px;
   overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory; scrollbar-width: none;
-  /* Full-bleed: the strip runs edge to edge of the window, so neighbouring
-     cards slide off the screen instead of being cut at the column edge. */
-  margin-inline: calc(50% - 50vw);
-  padding: 6px calc(50vw - var(--card-w) / 2);
-  cursor: grab;
+  scroll-snap-type: x proximity; scrollbar-width: none;
+  /* Full-bleed: the strip runs edge to edge of the window, but its first card
+     lines up with the title (the column's left edge) and cards that don't fit
+     run off the right of the screen. --inset = the column's left edge. */
+  --inset: calc(50vw - 50cqw);
+  margin-inline: calc(-1 * var(--inset));
+  padding: 6px var(--inset);
+  scroll-padding-inline: var(--inset);
 }
+.cards.scrolls { cursor: grab; }
 .cards::-webkit-scrollbar { display: none; }
 .cards.dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
 
 .rcard {
   position: relative; flex: none; width: var(--card-w);
-  scroll-snap-align: center;
+  scroll-snap-align: start;
   display: flex; flex-direction: column;
   border: 1px solid var(--line-2); background: var(--card);
   transition: border-color 160ms ease-out;
@@ -237,7 +243,7 @@ kbd {
 .rc-ratio em { font-style: normal; color: var(--accent); }
 
 /* Custom card: lengths shown as mm:ss, edited in the modal below. */
-.rcard .nums b { font-weight: normal; font-size: 34px; }
+.rcard .nums b { font-weight: normal; font-size: 30px; }
 .rc-edit { color: var(--accent); white-space: nowrap; }
 
 /* Custom rhythm modal: one more terminal window, always "active" (coloured

@@ -84,16 +84,20 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
   Options are **cards in a sideways strip** (a radio group): each card is a
   terminal window — a title bar with three window dots on the left, the
   path centred (`~/rhythm/classic`) and a `[ ]` / `[x]` mark on the right, then the numbers, a focus:break bar drawn in
-  block characters (grey focus, orange break), name and use. Cards are
-  320 px (min(300px, 78vw) on phones) and snap to the centre. The card in
-  the middle is the selected one: swipe (touch / trackpad), drag (mouse),
-  ← → keys or the arrow buttons move it, and clicking a card brings it to
-  the middle. Unselected cards sit at 55% opacity; the selected card gets an
-  orange frame, an orange line under the title bar, an orange `[x]`, and
-  its window dots turn red / yellow / green, Apple style (grey on the
-  others, like inactive windows, until hovered). The strip is full-bleed (edge to
-  edge of the window, neighbours slide off-screen), with ← → buttons centred
-  under it; no counter or hint text.
+  block characters (grey focus, orange break), name and use. The row starts at
+  the column's left edge, in line with the title. The setup column is up to
+  1400 px wide and the cards share it (4 across, 264–340 px each), so on
+  screens ≥ ~1200 px all four fit exactly between the column edges. Narrower
+  (and on phones, min(300px, 78vw) per card), the row is full-bleed: it
+  scrolls sideways (swipe, trackpad, mouse drag) with the first card still in
+  line with the title and the rest running off the right of the window; ← →
+  buttons sit under it, only then. Choosing is explicit: click / tap a card,
+  or ← → keys / buttons to step, which scrolls the chosen card into view;
+  scrolling alone never changes the choice. Unselected cards sit at 55%
+  opacity; the selected card gets an orange frame, an orange line under the
+  title bar, an orange `[x]`, and its window dots turn red / yellow / green,
+  Apple style (grey on the others, like inactive windows, until hovered). No
+  counter or hint text.
 
 ### ASCII background
 

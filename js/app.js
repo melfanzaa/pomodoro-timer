@@ -176,7 +176,7 @@ function enterSetup() {
   }
   const radio = document.querySelector(`input[name="rhythm"][value="${sug.id}"]`);
   if (radio) radio.checked = true;
-  requestAnimationFrame(() => centerCard(cardIndex(), false));
+  requestAnimationFrame(() => { markScrolls(); cardsEl.scrollLeft = 0; revealCard(cardIndex(), false); });
   setBar('Pomodoro · Setup', ['Sessions today', pad(store.days[today()] || 0)], ['Rhythm', '—']);
   standBox.checked = !!store.standCheck && !standBox.disabled;
   setText($('standError'), '');
@@ -189,39 +189,41 @@ function enterSetup() {
 }
 
 /* ---------- Rhythm cards: swipe / drag / arrows ----------
- * The cards scroll sideways with snap. Whatever settles in the middle is
- * selected; clicking a card or pressing ← → selects it and scrolls it there. */
+ * The cards sit in a row aligned with the title; when they don't all fit,
+ * the row scrolls sideways (swipe, trackpad, mouse drag) to browse. Choosing
+ * is explicit: click / tap a card, or ← → (buttons or keys) to step through,
+ * which also scrolls the chosen card into view. */
 const cardsEl = $('cards');
 const cards = [...cardsEl.querySelectorAll('.rcard')];
 const cardIndex = () => Math.max(0, cards.findIndex(c => c.querySelector('input[name="rhythm"]').checked));
 
-// How far a card's centre sits from the strip's centre, in px. Measured from
-// the rendered boxes: offsetLeft is relative to .app, not the strip, which put
-// the wrong card in the middle on wide screens.
-function offCenter(c) {
-  const s = cardsEl.getBoundingClientRect(), r = c.getBoundingClientRect();
-  return (r.left + r.width / 2) - (s.left + cardsEl.clientLeft + cardsEl.clientWidth / 2);
-}
-function centerCard(i, smooth = true) {
+// Scroll the strip just enough to show card i in full (no-op if it already is).
+// Measured from the rendered boxes, honouring the strip's inset on both sides.
+function revealCard(i, smooth = true) {
   const c = cards[i];
   if (!c) return;
-  const left = cardsEl.scrollLeft + offCenter(c);
-  cardsEl.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+  const s = cardsEl.getBoundingClientRect(), r = c.getBoundingClientRect();
+  const inset = parseFloat(getComputedStyle(cardsEl).scrollPaddingLeft) || 0;
+  const lo = s.left + inset, hi = s.right - inset;
+  let d = 0;
+  if (r.left < lo) d = r.left - lo;
+  else if (r.right > hi) d = Math.min(r.right - hi, r.left - lo); // keep its left edge in view
+  if (Math.abs(d) < 1) return;
+  cardsEl.scrollTo({ left: cardsEl.scrollLeft + d, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
 }
+// Grab cursor and ← → buttons only when there is something to scroll to
+// (← → keys keep working either way).
+function markScrolls() {
+  const scrolls = cardsEl.scrollWidth > cardsEl.clientWidth + 1;
+  cardsEl.classList.toggle('scrolls', scrolls);
+  document.querySelector('.cards-nav').hidden = !scrolls;
+}
+addEventListener('resize', markScrolls);
 function selectCard(i, { scroll = true } = {}) {
   i = Math.max(0, Math.min(cards.length - 1, i));
   const radio = cards[i].querySelector('input[name="rhythm"]');
   if (!radio.checked) { radio.checked = true; updatePreview(); }
-  if (scroll) centerCard(i);
-}
-// Card nearest the middle of the strip.
-function middleCard() {
-  let best = 0, bestD = Infinity;
-  cards.forEach((c, i) => {
-    const d = Math.abs(offCenter(c));
-    if (d < bestD) { bestD = d; best = i; }
-  });
-  return best;
+  if (scroll) revealCard(i);
 }
 // Focus : break as 24 block characters: grey for focus, orange for break.
 function ratioBar(fSec, bSec) {
@@ -248,18 +250,10 @@ function syncCards() {
   });
 }
 
-// When a swipe / trackpad scroll settles, select the card in the middle.
-let settleTimer = 0;
-cardsEl.addEventListener('scroll', () => {
-  if (cardsEl.classList.contains('dragging')) return;
-  clearTimeout(settleTimer);
-  settleTimer = setTimeout(() => selectCard(middleCard(), { scroll: false }), 120);
-}, { passive: true });
-
 // Mouse drag (touch and trackpads scroll natively).
 let drag = null;
 cardsEl.addEventListener('pointerdown', (e) => {
-  if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('input.clock')) return;
+  if (e.pointerType !== 'mouse' || e.button !== 0 || !cardsEl.classList.contains('scrolls')) return;
   drag = { x: e.clientX, left: cardsEl.scrollLeft, moved: false };
 });
 addEventListener('pointermove', (e) => {
@@ -274,14 +268,15 @@ addEventListener('pointerup', () => {
   drag = null;
   if (!moved) return;
   cardsEl.classList.remove('dragging');
-  selectCard(middleCard());
   // A drag ends with a click on the card under the pointer: ignore that one.
-  cardsEl.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
+  const swallow = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+  cardsEl.addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => cardsEl.removeEventListener('click', swallow, { capture: true })); // drag ended off the strip: no click follows
 });
 
-// Clicking a card (or arrow keys inside the radio group) selects it: bring it to the middle.
+// Clicking a card (or arrow keys inside the radio group) selects it: make sure it's in view.
 cardsEl.addEventListener('change', (e) => {
-  if (e.target.name === 'rhythm') centerCard(cardIndex());
+  if (e.target.name === 'rhythm') revealCard(cardIndex());
 });
 $('prevCard').addEventListener('click', () => selectCard(cardIndex() - 1));
 $('nextCard').addEventListener('click', () => selectCard(cardIndex() + 1));
@@ -298,7 +293,7 @@ function openCustom() {
   if (modal.open) return;
   document.querySelector('input[name="rhythm"][value="custom"]').checked = true;
   updatePreview();
-  centerCard(cardIndex());
+  revealCard(cardIndex());
   $('mFocus').value = $('cFocus').value; $('mBreak').value = $('cBreak').value;
   for (const id of ['mFocus', 'mBreak']) $(id).removeAttribute('aria-invalid');
   setText($('mError'), '');

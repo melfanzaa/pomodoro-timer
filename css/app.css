@@ -486,11 +486,12 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
 .focus-side .controls .btn.ghost { grid-column: 1 / -1; justify-self: start; padding-left: 0; }
 
 /* ---------- Next-break receipt ----------
-   A receipt drawn in the design system's own language, not a photo of one:
-   card fill (`--card`), mono type, fg / dim, 1px dashed rules, flat 1px
-   folds, a soft drop shadow, no tilt, no texture. What makes it a receipt is its
-   shape: an even printer cut along the top and a ragged tear along the
-   bottom (clip-path from tearReceipt() in app.js). */
+   The one paper object on the focus screen: thermal paper toned down so it
+   doesn't glare on the dark UI (warm grey #d6d0c3, not white), fibre grain,
+   two real folds (shaded valley + lit ridge, the middle panel a touch
+   darker), a few soft creases, faded print. Its shape: an even printer cut
+   along the top and a ragged tear along the bottom (clip-path from
+   tearReceipt() in app.js). Mono type, orange only on the total. */
 /* Shadow sits on the wrapper: the receipt's clip-path would cut a box-shadow
    off, a drop-shadow filter follows the torn outline instead. */
 .receipt-wrap {
@@ -507,39 +508,50 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
   }
 }
 .receipt {
-  --ink: var(--fg); --ink-2: var(--dim);
+  --ink: #2a2621; --ink-2: #6f685d;
   position: relative; color: var(--ink);
   padding: 22px 22px 34px;
   font-family: var(--mono); font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase;
-  background-color: var(--card);
-  /* Two folds as flat 1px lines: a dark valley with a lighter edge under it. */
+  text-shadow: 0 0 0.6px rgba(42, 38, 33, 0.35); /* thermal print, slightly soft */
+  background-color: #d6d0c3;
   background-image:
-    linear-gradient(180deg, transparent calc(36% - 1px), var(--bg) calc(36% - 1px) 36%, var(--line-2) 36% calc(36% + 1px), transparent calc(36% + 1px)),
-    linear-gradient(180deg, transparent calc(71% - 1px), var(--bg) calc(71% - 1px) 71%, var(--line-2) 71% calc(71% + 1px), transparent calc(71% + 1px));
+    /* folds: a shaded valley, a sharp crease, a lit ridge just below */
+    linear-gradient(180deg, transparent 30%, rgba(40, 30, 15, 0.08) 35.6%, rgba(40, 30, 15, 0.24) 36%, rgba(255, 252, 240, 0.55) 36.3%, rgba(255, 252, 240, 0.12) 37.4%, transparent 41%),
+    linear-gradient(180deg, transparent 65%, rgba(40, 30, 15, 0.07) 70.5%, rgba(40, 30, 15, 0.22) 70.9%, rgba(255, 252, 240, 0.5) 71.2%, rgba(255, 252, 240, 0.1) 72.3%, transparent 76%),
+    /* the middle panel sits at a slight angle, so it catches less light */
+    linear-gradient(180deg, transparent 36.1%, rgba(60, 45, 25, 0.06) 36.5%, rgba(60, 45, 25, 0.06) 70.8%, transparent 71.2%),
+    /* soft creases from being handled */
+    linear-gradient(103deg, transparent 47%, rgba(40, 30, 15, 0.07) 49.6%, rgba(255, 252, 240, 0.25) 50.2%, transparent 52.5%),
+    linear-gradient(78deg, transparent 18%, rgba(40, 30, 15, 0.05) 21%, rgba(255, 252, 240, 0.18) 21.6%, transparent 24%),
+    /* paper: a little lighter in the middle, warmer and darker at the edges */
+    radial-gradient(120% 80% at 45% 40%, rgba(255, 252, 240, 0.22), rgba(110, 90, 60, 0.16)),
+    /* fibre grain (coarse) + fine grain */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.35' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0 0.12 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.22 0 0 0 0 0.16 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .receipt > * + * { margin-top: 10px; }
 .r-head { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 4px; }
-.r-head b { font-weight: 500; font-size: 15px; letter-spacing: 0.12em; }
+.r-head b { font-weight: 700; font-size: 15px; letter-spacing: 0.12em; }
 .r-head span { color: var(--ink-2); font-size: 11px; letter-spacing: 0.2em; }
 .r-row { display: flex; justify-content: space-between; gap: 12px; }
-.r-rule { border-top: 1px dashed var(--line-2); }
+.r-rule { border-top: 1px dashed rgba(42, 38, 33, 0.5); }
 .next-list { list-style: none; margin: 0; padding: 0; }
 .next-list li { display: grid; grid-template-columns: 3ch 1fr auto; align-items: baseline; }
 .receipt .next-list li { border-bottom: 0; padding: 4px 0; font-size: 13px; letter-spacing: 0.04em; gap: 10px; }
 .receipt .next-list .n, .receipt .next-list .d { color: var(--ink-2); font-size: 12px; }
-.r-total { font-size: 15px; }
-.r-total span:last-child { color: var(--accent); }
+.r-total { font-weight: 700; font-size: 15px; }
+.r-total span:last-child { color: #c9480c; }
 .receipt .why { color: var(--ink-2); font-size: 11.5px; line-height: 1.5; text-transform: none; letter-spacing: 0.02em; margin-top: 10px; max-width: none; }
 .r-src { color: var(--ink-2); font-size: 11px; }
 .r-barcode {
-  height: 38px; margin-top: 16px !important;
+  height: 38px; margin-top: 16px !important; opacity: 0.82;
   background: repeating-linear-gradient(90deg,
-    var(--dim) 0 2px, transparent 2px 4px, var(--dim) 4px 5px, transparent 5px 8px,
-    var(--dim) 8px 11px, transparent 11px 12px, var(--dim) 12px 13px, transparent 13px 16px,
-    var(--dim) 16px 17px, transparent 17px 19px, var(--dim) 19px 22px, transparent 22px 25px);
+    var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px,
+    var(--ink) 8px 11px, transparent 11px 12px, var(--ink) 12px 13px, transparent 13px 16px,
+    var(--ink) 16px 17px, transparent 17px 19px, var(--ink) 19px 22px, transparent 22px 25px);
 }
 .r-thanks { text-align: center; color: var(--ink-2); font-size: 11px; letter-spacing: 0.16em; }
-.focus.paused .receipt { color: var(--dim); }
+.focus.paused .receipt-wrap { opacity: 0.75; }
 
 /* ---------- Break: the script page ----------
    A screenplay page in the design system's language: card fill, 1px frame

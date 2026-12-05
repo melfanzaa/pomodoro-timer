@@ -129,14 +129,16 @@ left out of the forest band. Reduced motion: still, cat sitting.
   label over the session, and an orange arc fills the rim clockwise from
   12 o'clock. Paused: the disc stops and the countdown dims. Reduced
   motion: no spin. Beside it: the session label, the next break's plan
-  printed as a **receipt**, drawn in the design system's own language (card
-  fill `--card`, mono, fg / dim, 1px dashed rules, orange TOTAL; no paper
-  colour, grain or tilt; a soft drop shadow lifts it off the page — the shape makes it a receipt): header
+  printed as a **paper receipt** — the one realistic object: thermal paper
+  toned down to a warm grey (`#d6d0c3`, never white, so it doesn't glare on
+  the dark UI), fibre + fine grain, faded mono print, dashed ink rules, the
+  total in a darker orange (`#c9480c`), no tilt, soft drop shadow. Header
   `POMODORO COACH / BREAK PLAN`, session and time, one stretch per row
   (`01  NAME ... 01:15`), TOTAL, the coach's reason, planner, a barcode and
   `STAND UP / STRETCH / COME BACK`. A printer cut along the top, a ragged hand
-  tear along the bottom (clip-path, fixed per session), two folds as flat
-  1px lines. It can be picked up and moved anywhere with a mouse or pen (lifts a
+  tear along the bottom (clip-path, fixed per session), two folds (shaded
+  valley, sharp crease, lit ridge; middle panel a touch darker) and two soft
+  handling creases. It can be picked up and moved anywhere with a mouse or pen (lifts a
   little while held, stays 48px on screen; double-click puts it back; a new
   session resets it). Touch keeps scrolling the page. Below it: Pause (Space), Break now (B), End session. No
   coach animation here: focus time stays calm.

@@ -453,52 +453,113 @@ function tearReceipt() {
 addEventListener('resize', () => { if (S.screen === 'focus') tearReceipt(); });
 
 /* The receipt can be picked up and moved around (mouse / pen; touch keeps
- * scrolling the page). It stays at least 48px on screen, double-click puts it
+ * scrolling the page). It stays inside the focus area, double-click puts it
  * back, and a new session starts it in its place. */
-/* Paper bits: while the receipt is dragged, a few scraps come off its torn
- * edge and flutter down. Kept sparse: one scrap per ~70px moved, at most 10
- * in the air, small and short-lived. None with reduced motion. */
+/* Paper bits: while the receipt is dragged, pieces rip off its torn edge and
+ * fall. Each rip is one piece (small crumb, medium scrap or, now and then, a
+ * big strip) plus a couple of crumbs. A piece first peels: it hangs on by its
+ * top edge and swings, then lets go and falls; bigger pieces catch more air,
+ * so they fall slower, sway wider and tumble in 3D (the face darkens as it
+ * turns away). Every piece has a jagged outline with a light fibrous rim, like
+ * torn thermal paper. A big rip gives the receipt a small tug. Kept sparse:
+ * one rip per ~60px moved, at most 14 pieces in the air. None with reduced
+ * motion. */
 const paperBits = (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
   let travel = 0, live = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  return (wrap, mx, my) => {
-    travel += Math.hypot(mx, my);
-    if (travel < 70 || live >= 10) return;
-    travel = 0;
-    const r = wrap.getBoundingClientRect();
-    // Mostly from the torn bottom edge, sometimes a side.
-    const side = Math.random();
-    const x = side < 0.75 ? r.left + rnd(0.08, 0.92) * r.width : side < 0.875 ? r.left + 2 : r.right - 2;
-    const y = side < 0.75 ? r.bottom - rnd(4, 10) : r.top + rnd(0.3, 0.9) * r.height;
+
+  // Jagged outline: walk round an irregular blob; the edges get fine zigzags
+  // (the torn fibre), deeper on the side that was ripped (the top).
+  function tornPolygon() {
+    const pts = [], n = Math.round(rnd(14, 22)), off = rnd(0, Math.PI * 2);
+    for (let k = 0; k < n; k++) {
+      const a = off + (k / n) * Math.PI * 2;
+      const torn = Math.sin(a) < -0.2;            // top side
+      const r = 0.5 * (torn ? rnd(0.62, 1) : rnd(0.82, 1));
+      pts.push(`${(50 + Math.cos(a) * r * 100).toFixed(1)}% ${(50 + Math.sin(a) * r * 100).toFixed(1)}%`);
+    }
+    return `polygon(${pts.join(',')})`;
+  }
+
+  function piece(x, y, size, mx) {
+    const kind = size < 8 ? 'crumb' : 'scrap';
+    const w = size * rnd(0.8, 1.6), h = size * rnd(0.55, 1.05);
     const el = document.createElement('i');
-    el.className = 'paper-bit';
-    const w = rnd(3, 7), h = rnd(2, 5);
-    el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;` +
-      `clip-path:polygon(${rnd(0, 30)}% 0,100% ${rnd(0, 40)}%,${rnd(70, 100)}% 100%,0 ${rnd(50, 100)}%)`;
+    el.className = `paper-bit ${kind}`;
+    el.style.cssText = `left:${(x - w / 2).toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;` +
+      `--shape:${tornPolygon()}`;
+    if (kind === 'scrap') el.appendChild(document.createElement('b')); // paper face inside the fibre rim
     document.body.appendChild(el);
     live++;
-    // Thrown a little against the drag, then gravity and a side-to-side flutter.
-    const vx = -mx * rnd(0.6, 1.4) + rnd(-20, 20), fall = rnd(70, 130), dur = rnd(900, 1400);
-    const spin = rnd(-540, 540), sway = rnd(8, 18) * (Math.random() < 0.5 ? -1 : 1);
-    el.animate([
-      { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
-      { transform: `translate(${vx * 0.4 + sway}px,${fall * 0.25}px) rotate(${spin * 0.35}deg)`, opacity: 1, offset: 0.3 },
-      { transform: `translate(${vx * 0.7 - sway}px,${fall * 0.6}px) rotate(${spin * 0.7}deg)`, opacity: 0.8, offset: 0.65 },
-      { transform: `translate(${vx + sway * 0.5}px,${fall}px) rotate(${spin}deg)`, opacity: 0 },
-    ], { duration: dur, easing: 'cubic-bezier(.3,.1,.6,1)' }).onfinish = () => { el.remove(); live--; };
+
+    // Air: big pieces fall slower, sway wider, tumble more; crumbs drop.
+    const air = Math.min(1, (size - 2) / 22);
+    const dur = rnd(1100, 1500) + air * 1200;
+    const fall = rnd(110, 170) + air * 60;
+    const throwX = -mx * rnd(0.4, 1) + rnd(-12, 12);
+    const sway = (6 + air * 26) * (Math.random() < 0.5 ? -1 : 1);
+    const swings = 1.5 + air * 1.5;
+    const spinZ = rnd(-1, 1) * (kind === 'crumb' ? 720 : 220);
+    const tumble = (Math.random() < 0.5 ? -1 : 1) * (kind === 'crumb' ? 0 : rnd(360, 720));
+    const peel = kind === 'crumb' ? 0 : 0.14;       // share of the time spent tearing off
+    const frames = [], N = 18;
+    for (let k = 0; k <= N; k++) {
+      const t = k / N;
+      let tx, ty, rz, rx, op = 1;
+      if (t <= peel) {
+        // Hanging by the top edge, swinging out as it tears.
+        const q = t / peel;
+        tx = 0; ty = q * 2;
+        rz = Math.sin(q * Math.PI * 1.5) * 18 * Math.sign(sway); rx = q * 25;
+      } else {
+        const q = (t - peel) / (1 - peel);
+        const g = q * q * (1 - air * 0.45) + q * air * 0.45; // less acceleration with more air
+        tx = throwX * (1 - (1 - q) ** 2) + Math.sin(q * Math.PI * swings) * sway;
+        ty = 2 + g * fall;
+        rz = (peel ? 18 * Math.sign(sway) : 0) + spinZ * q + Math.cos(q * Math.PI * swings) * air * 25;
+        rx = 25 * Math.sign(peel) + tumble * q;
+        op = q < 0.75 ? 1 : 1 - (q - 0.75) / 0.25;
+      }
+      const shade = 0.72 + 0.28 * Math.abs(Math.cos(rx * Math.PI / 180)); // turning away = darker
+      frames.push({
+        transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) perspective(120px) rotateZ(${rz.toFixed(1)}deg) rotateX(${rx.toFixed(1)}deg)`,
+        filter: `brightness(${shade.toFixed(2)})`, opacity: op,
+      });
+    }
+    el.animate(frames, { duration: dur, easing: 'linear' }).onfinish = () => { el.remove(); live--; };
+  }
+
+  return (wrap, mx, my) => {
+    travel += Math.hypot(mx, my);
+    if (travel < 60 || live >= 14) return;
+    travel = 0;
+    const r = wrap.getBoundingClientRect();
+    const x = r.left + rnd(0.06, 0.94) * r.width, y = r.bottom - rnd(6, 12);
+    // Sizes: mostly medium scraps, some crumbs, now and then a big strip.
+    const roll = Math.random();
+    const size = roll < 0.3 ? rnd(3, 7) : roll < 0.85 ? rnd(9, 16) : rnd(18, 28);
+    piece(x, y, size, mx);
+    for (let c = 0, n = size > 8 ? Math.round(rnd(1, 3)) : 0; c < n && live < 14; c++) piece(x + rnd(-10, 10), y + rnd(-2, 3), rnd(2, 4.5), mx);
+    // A big rip tugs the receipt.
+    if (size > 17) wrap.querySelector('.receipt').animate(
+      [{ transform: 'none' }, { transform: `translate(${rnd(-1, 1).toFixed(1)}px,2px) rotate(${rnd(-0.6, 0.6).toFixed(2)}deg)` }, { transform: 'none' }],
+      { duration: 180, easing: 'ease-out' });
   };
 })();
 
 const receiptDrag = (() => {
   const wrap = document.querySelector('.receipt-wrap');
-  let dx = 0, dy = 0, start = null;
-  const apply = () => { wrap.style.translate = dx || dy ? `${dx}px ${dy}px` : ''; };
+  let dx = 0, dy = 0, ax = 0, ay = 0, start = null; // ax/ay: offset currently on screen
+  const apply = () => { ax = dx; ay = dy; wrap.style.translate = dx || dy ? `${dx}px ${dy}px` : ''; };
+  // Stays inside the focus area (between the bars), with a small margin, so
+  // moving it never makes the area scroll.
+  const area = wrap.closest('.focus');
   const clamp = () => {
-    const r = wrap.getBoundingClientRect(), keep = 48;
-    const bx = r.left - dx, by = r.top - dy; // resting position
-    dx = Math.min(innerWidth - keep - bx, Math.max(keep - bx - r.width, dx));
-    dy = Math.min(innerHeight - keep - by, Math.max(keep - by - r.height, dy));
+    const r = wrap.getBoundingClientRect(), f = area.getBoundingClientRect(), m = 12;
+    const bx = r.left - ax, by = r.top - ay; // resting position
+    dx = Math.min(f.right - m - bx - r.width, Math.max(f.left + m - bx, dx));
+    dy = Math.min(f.bottom - m - by - r.height, Math.max(f.top + m - by, dy));
   };
   wrap.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch' || e.button !== 0) return;

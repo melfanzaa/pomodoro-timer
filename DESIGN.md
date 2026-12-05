@@ -139,10 +139,13 @@ left out of the forest band. Reduced motion: still, cat sitting.
   tear along the bottom (clip-path, fixed per session), two folds (shaded
   valley, sharp crease, lit ridge; middle panel a touch darker) and two soft
   handling creases. It can be picked up and moved anywhere with a mouse or pen (lifts a
-  little while held, stays 48px on screen; double-click puts it back; a new
-  session resets it). While it moves, a few small paper scraps come off
-  its torn edge and flutter down (one per ~70px moved, at most 10 in the air,
-  none with reduced motion). Touch keeps scrolling the page. Below it: Pause (Space), Break now (B), End session. No
+  little while held, stays inside the focus area; double-click puts it back; a new
+  session resets it). While it moves, pieces rip off its torn edge: mixed sizes (crumbs,
+  scraps, now and then a big strip that tugs the receipt), jagged outlines
+  with a light fibre rim. Each peels first (hangs by its top edge and swings),
+  then falls; bigger pieces catch more air: slower, wider sway, a 3D tumble
+  that darkens as they turn. One rip per ~60px moved, at most 14 pieces in
+  the air, none with reduced motion. Touch keeps scrolling the page. Below it: Pause (Space), Break now (B), End session. No
   coach animation here: focus time stays calm.
 - **03 Break** — starts automatically when focus ends (two-tone beep). The
   three-column break layout, one stretch at a time from the coach's plan.

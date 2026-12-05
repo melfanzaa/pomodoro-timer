@@ -486,101 +486,92 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
 .focus-side .controls .btn.ghost { grid-column: 1 / -1; justify-self: start; padding-left: 0; }
 
 /* ---------- Next-break receipt ----------
-   The one realistic object in the UI: thermal paper, dark ink, a printer cut
-   on top, a hand tear at the bottom, two folds, a soft shadow. */
-.receipt-wrap { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); transform: rotate(-1.2deg); max-width: 380px; }
+   A receipt drawn in the design system's own language, not a photo of one:
+   card fill (`--card`), mono type, fg / dim, 1px dashed rules, flat 1px
+   folds, no shadow, no tilt, no texture. What makes it a receipt is its
+   shape: an even printer cut along the top and a ragged tear along the
+   bottom (clip-path from tearReceipt() in app.js). */
+.receipt-wrap { max-width: 380px; }
 .receipt {
-  --ink: #2b2824; --ink-2: #77716a;
+  --ink: var(--fg); --ink-2: var(--dim);
   position: relative; color: var(--ink);
   padding: 22px 22px 34px;
   font-family: var(--mono); font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase;
-  background-color: #efebe3;
+  background-color: var(--card);
+  /* Two folds as flat 1px lines: a dark valley with a lighter edge under it. */
   background-image:
-    /* folds: a darker valley and a lit ridge, about a third and two thirds down */
-    linear-gradient(180deg, transparent 31%, rgba(0, 0, 0, 0.07) 35.7%, rgba(0, 0, 0, 0.18) 36%, rgba(255, 255, 255, 0.7) 36.35%, rgba(255, 255, 255, 0.15) 37.2%, transparent 40%),
-    linear-gradient(180deg, transparent 66%, rgba(0, 0, 0, 0.06) 70.5%, rgba(0, 0, 0, 0.15) 70.8%, rgba(255, 255, 255, 0.6) 71.15%, rgba(255, 255, 255, 0.1) 72%, transparent 75%),
-    /* the middle panel sits at a slight angle, so it catches less light */
-    linear-gradient(180deg, transparent 36%, rgba(60, 45, 25, 0.045) 36.4%, rgba(60, 45, 25, 0.045) 70.8%, transparent 71.2%),
-    /* paper: slightly warmer and darker towards the edges */
-    radial-gradient(120% 80% at 50% 40%, rgba(255, 255, 255, 0.35), rgba(120, 100, 70, 0.10)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.27 0 0 0 0 0.2 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    linear-gradient(180deg, transparent calc(36% - 1px), var(--bg) calc(36% - 1px) 36%, var(--line-2) 36% calc(36% + 1px), transparent calc(36% + 1px)),
+    linear-gradient(180deg, transparent calc(71% - 1px), var(--bg) calc(71% - 1px) 71%, var(--line-2) 71% calc(71% + 1px), transparent calc(71% + 1px));
 }
 .receipt > * + * { margin-top: 10px; }
 .r-head { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 4px; }
-.r-head b { font-weight: 700; font-size: 15px; letter-spacing: 0.12em; }
+.r-head b { font-weight: 500; font-size: 15px; letter-spacing: 0.12em; }
 .r-head span { color: var(--ink-2); font-size: 11px; letter-spacing: 0.2em; }
 .r-row { display: flex; justify-content: space-between; gap: 12px; }
-.r-rule { border-top: 1px dashed rgba(43, 40, 36, 0.55); }
+.r-rule { border-top: 1px dashed var(--line-2); }
 .next-list { list-style: none; margin: 0; padding: 0; }
 .next-list li { display: grid; grid-template-columns: 3ch 1fr auto; align-items: baseline; }
 .receipt .next-list li { border-bottom: 0; padding: 4px 0; font-size: 13px; letter-spacing: 0.04em; gap: 10px; }
 .receipt .next-list .n, .receipt .next-list .d { color: var(--ink-2); font-size: 12px; }
-.r-total { font-weight: 700; font-size: 15px; }
+.r-total { font-size: 15px; }
+.r-total span:last-child { color: var(--accent); }
 .receipt .why { color: var(--ink-2); font-size: 11.5px; line-height: 1.5; text-transform: none; letter-spacing: 0.02em; margin-top: 10px; max-width: none; }
 .r-src { color: var(--ink-2); font-size: 11px; }
 .r-barcode {
-  height: 38px; margin-top: 16px !important; opacity: 0.85;
+  height: 38px; margin-top: 16px !important;
   background: repeating-linear-gradient(90deg,
-    var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px,
-    var(--ink) 8px 11px, transparent 11px 12px, var(--ink) 12px 13px, transparent 13px 16px,
-    var(--ink) 16px 17px, transparent 17px 19px, var(--ink) 19px 22px, transparent 22px 25px);
+    var(--dim) 0 2px, transparent 2px 4px, var(--dim) 4px 5px, transparent 5px 8px,
+    var(--dim) 8px 11px, transparent 11px 12px, var(--dim) 12px 13px, transparent 13px 16px,
+    var(--dim) 16px 17px, transparent 17px 19px, var(--dim) 19px 22px, transparent 22px 25px);
 }
 .r-thanks { text-align: center; color: var(--ink-2); font-size: 11px; letter-spacing: 0.16em; }
-.focus.paused .receipt-wrap { opacity: 0.75; }
+.focus.paused .receipt { color: var(--dim); }
 
 /* ---------- Break: the script page ----------
-   The timer column, typed up as a screenplay page: white bond paper, two
-   brass brads in the margin, typewriter Courier, a scene heading per
-   stretch, the countdown centred like a line of dialogue, the plan as
-   numbered shots (current underlined with an orange pencil arrow, done
-   ones struck through) and a CUT TO: at the bottom right. */
-.script-wrap { filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); transform: rotate(0.7deg); width: 100%; }
+   A screenplay page in the design system's language: card fill, 1px frame
+   (like the rhythm cards), mono type, two hollow 1px "brads" in the margin
+   (the same circles as the cards' window dots), no shadow, no tilt. The
+   screenplay comes from the layout: a scene heading per stretch, the
+   countdown centred like a line of dialogue, a parenthetical, the plan as
+   numbered shots (current = fg, underlined, orange → in the margin; done =
+   dim, struck) and CUT TO: at the bottom right. */
+.script-wrap { width: 100%; }
 .script {
-  --ink: #1e1c19; --ink-2: #5f5a52;
+  --ink: var(--fg); --ink-2: var(--dim);
   position: relative; color: var(--ink);
-  padding: 26px 28px 22px 52px;
-  font-family: "Courier Prime", "Courier New", Courier, monospace; font-weight: 600;
-  -webkit-font-smoothing: antialiased;
-  text-shadow: 0 0 0.8px rgba(30, 28, 25, 0.45); /* ink bleeding into the paper */
-  background-color: #f5f2ea;
-  background-image:
-    radial-gradient(130% 90% at 50% 30%, rgba(255, 255, 255, 0.4), rgba(110, 95, 70, 0.10)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.28 0 0 0 0 0.22 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  padding: 24px 26px 20px 52px;
+  font-family: var(--mono);
+  background: var(--card); border: 1px solid var(--line-2);
   display: flex; flex-direction: column; gap: 14px;
 }
-/* Brass brads in the left margin. */
-.brad { position: absolute; left: 18px; width: 14px; height: 14px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #f3d27a, #b88a2e 55%, #6d4f17);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.brad { position: absolute; left: 20px; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line-2); }
 .brad:nth-of-type(1) { top: 18%; }
 .brad:nth-of-type(2) { bottom: 18%; }
-.s-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.02em; }
-.s-top #bScene { text-decoration: underline; text-underline-offset: 3px; }
-.s-cue { align-self: center; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 6px; }
+.s-top { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.s-top #bScene { color: var(--ink); }
+.s-cue { align-self: center; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); margin-top: 6px; }
 .script .countdown {
-  align-self: center; font-family: inherit; font-weight: 700;
-  font-size: clamp(44px, 5.6vw, 112px); letter-spacing: -0.02em; line-height: 1; color: var(--ink);
+  align-self: center; font-family: inherit;
+  font-size: clamp(44px, 5.6vw, 112px); letter-spacing: -0.04em; line-height: 1; color: var(--ink);
 }
-.script .s-paren { align-self: center; display: block; font-size: 14px; color: var(--ink-2); text-transform: none; letter-spacing: 0; }
+.script .s-paren { align-self: center; display: block; font-size: 13px; color: var(--ink-2); text-transform: none; letter-spacing: 0.02em; }
 .script .s-paren .v { color: var(--ink); }
-.script .progress { height: 2px; background: repeating-linear-gradient(90deg, rgba(30, 28, 25, 0.35) 0 6px, transparent 6px 10px); position: relative; margin: 4px 0; }
-.script .progress i { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--ink); transform-origin: left center; }
+.script .progress { height: 1px; background: var(--line); position: relative; margin: 4px 0; }
+.script .progress i { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--accent); transform-origin: left center; }
 .script .stand p { font-size: 13px; color: var(--ink-2); }
-.script .stand .label { color: var(--ink-2); }
-.script .stand.seated #bStandText { color: #c0441a; }
+.script .stand.seated #bStandText { color: var(--accent); }
 .script .plan {
   list-style: none; counter-reset: shot; border-top: 0; padding: 4px 0 0; margin: 0;
-  display: grid; gap: 6px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink);
+  display: grid; gap: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2);
 }
 .script .plan li { position: relative; display: block; counter-increment: shot; }
-.script .plan li::before { content: counter(shot) ".  "; width: auto; height: auto; border: 0; background: none; }
-.script .plan li.done { color: var(--ink-2); text-decoration: line-through; text-decoration-thickness: 2px; }
-.script .plan li.done::before { background: none; }
-.script .plan li.now { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-/* Orange pencil arrow in the margin next to the current shot. */
-.script .plan li.now::after { content: "→"; position: absolute; left: -26px; top: -1px; color: #d9581c; font-family: "Bradley Hand", "Segoe Print", cursive; font-weight: 700; text-shadow: none; transform: rotate(-8deg); }
+.script .plan li::before { content: counter(shot, decimal-leading-zero) "  "; width: auto; height: auto; border: 0; background: none; color: var(--ink-2); }
+.script .plan li.done { color: #555; text-decoration: line-through; }
+.script .plan li.done::before { background: none; color: #555; }
+.script .plan li.now { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.script .plan li.now::after { content: "→"; position: absolute; left: -24px; top: 0; color: var(--accent); }
 .script .why { color: var(--ink-2); font-size: 12.5px; line-height: 1.5; margin: 0; max-width: none; }
-.s-trans { align-self: flex-end; font-size: 14px; text-transform: uppercase; }
+.s-trans { align-self: flex-end; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
 .timer > .controls { margin-top: 6px; }
 /* Portrait / phones: the page keeps only scene, cue, countdown and progress,
    so the coach keeps its room (same trimming as before the script page). */
@@ -588,5 +579,5 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
   .script :is(.plan, .s-paren, .why, .s-trans) { display: none; }
   .script { padding: 16px 18px 16px 44px; gap: 10px; }
   .script .countdown { font-size: clamp(40px, 12vw, 96px); }
-  .brad:nth-of-type(1) { top: 22%; } .brad:nth-of-type(2) { bottom: 22%; }
+  .brad:nth-of-type(1) { top: 24%; } .brad:nth-of-type(2) { bottom: 24%; }
 }

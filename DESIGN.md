@@ -129,26 +129,26 @@ left out of the forest band. Reduced motion: still, cat sitting.
   label over the session, and an orange arc fills the rim clockwise from
   12 o'clock. Paused: the disc stops and the countdown dims. Reduced
   motion: no spin. Beside it: the session label, the next break's plan
-  printed as a **paper receipt** — the one realistic object in the UI:
-  off-white thermal paper (`#efebe3`, faint grain), dark ink, header
+  printed as a **receipt**, drawn in the design system's own language (card
+  fill `--card`, mono, fg / dim, 1px dashed rules, orange TOTAL; no paper
+  colour, grain, shadow or tilt — the shape makes it a receipt): header
   `POMODORO COACH / BREAK PLAN`, session and time, one stretch per row
   (`01  NAME ... 01:15`), TOTAL, the coach's reason, planner, a barcode and
   `STAND UP / STRETCH / COME BACK`. A printer cut along the top, a ragged hand
-  tear along the bottom (clip-path, fixed per session), two folds (dark
-  valley + lit ridge, middle panel a touch darker), tilted −1.2°, soft drop
-  shadow. Below it: Pause (Space), Break now (B), End session. No
+  tear along the bottom (clip-path, fixed per session), two folds as flat
+  1px lines. Below it: Pause (Space), Break now (B), End session. No
   coach animation here: focus time stays calm.
 - **03 Break** — starts automatically when focus ends (two-tone beep). The
   three-column break layout, one stretch at a time from the coach's plan.
-  The timer column is a **typed screenplay page** (the second realistic
-  paper object, a different paper from the focus receipt): white bond paper
-  (`#f5f2ea`, grain), two brass brads in the left margin, typewriter Courier
-  with a slight ink bleed, tilted +0.7°, soft shadow. On it: a scene heading
+  The timer column is a **screenplay page**, also in the design system's
+  language: card fill with a 1px `--line-2` frame, mono type, two hollow 1px
+  brads in the left margin (same circles as the card window dots), no
+  shadow or tilt — the screenplay comes from the layout. On it: a scene heading
   per stretch (`INT. YOUR DESK / SHOULDERS`, page number = stretch number),
   `BACK TO WORK IN` centred like a character cue, the countdown as the line,
-  `(this stretch 1:12 / rep 1)` as a parenthetical, a dashed ink progress
-  rule, the plan as numbered shots (done = struck, now = underlined with an
-  orange pencil arrow in the margin), the planner note, and `CUT TO: FOCUS.`
+  `(this stretch 1:12 / rep 1)` as a parenthetical, a 1px progress
+  rule (orange fill), the plan as numbered shots (done = struck, now = underlined with an
+  orange arrow in the margin), the planner note, and `CUT TO: FOCUS.`
   at the bottom right; at the end the heading reads `THE END`. Portrait
   screens keep only heading, cue, countdown and rule. Controls stay dark
   below the page: Pause (Space), Next stretch (N), End break.

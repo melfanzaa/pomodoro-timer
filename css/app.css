@@ -470,8 +470,8 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
 .music-menu .rc-bar::before { --d1: #ff5f57; --d2: #febc2e; --d3: #28c840; }
 .mm-x { flex: none; width: 46px; }
 .mm-body { padding: 10px 0 14px; display: flex; flex-direction: column; gap: 12px; }
-.mm-list { display: flex; flex-direction: column; }
-.mm-opt { display: grid; grid-template-columns: 3ch 1fr auto; gap: 10px; align-items: baseline; padding: 7px 16px; cursor: pointer; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
+.mm-list { display: flex; flex-direction: column; max-height: min(372px, calc(100dvh - 220px)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.mm-opt { display: grid; grid-template-columns: 3ch 1fr auto; gap: 10px; align-items: baseline; padding: 6px 16px; cursor: pointer; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
 .mm-opt input { position: absolute; opacity: 0; pointer-events: none; }
 .mm-mark { white-space: nowrap; }
 .mm-mark::after { content: "[ ]"; }

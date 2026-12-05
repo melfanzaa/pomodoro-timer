@@ -911,7 +911,7 @@ $('bQuit').addEventListener('click', enterSetup);
  * on the first click or key press (browsers don't let audio start on its own). */
 store.music ||= { station: 'off', last: 'late-night', vol: 60 };
 const musicEl = $('music'), musicMenu = $('musicMenu'), musicBtn = $('musicBtn');
-$('musicList').innerHTML = [['off', 'Off', ''], ...Object.entries(Lofi.STATIONS).map(([id, st]) => [id, st.name, `${st.bpm} bpm`])]
+$('musicList').innerHTML = [['off', 'Off', ''], ...Object.entries(Lofi.STATIONS).map(([id, st]) => [id, st.name, st.texture ? `${st.texture} / ${st.bpm}` : `${st.bpm} bpm`])]
   .map(([id, name, meta]) => `<label class="mm-opt"><input type="radio" name="lofi" value="${id}"><span class="mm-mark"></span><span class="mm-name">${name}</span><span class="mm-meta">${meta}</span></label>`).join('');
 function syncMusic() {
   const id = store.music.station;

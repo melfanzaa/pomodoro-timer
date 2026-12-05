@@ -321,9 +321,13 @@ left out of the forest band. Reduced motion: still, cat sitting.
   frame, window dots, `~/lofi`): stations as a `[ ] / [x]` list with their
   tempo, a 1px volume slider with a square orange thumb, a note. `M` plays /
   stops from anywhere. On phones the cell is just the level bars.
-- Stations: **Off**, **Late night** (72 bpm, Dm9 / G13 / Cmaj9 / A7),
-  **Rainy window** (64 bpm, softer drums, rain), **Coffee shop** (84 bpm,
-  brighter).
+- Stations (tempo / groove / texture): **Off**, **Late night** (72, boom-bap),
+  **Rainy window** (64, softer drums, rain), **Coffee shop** (84, brighter),
+  **Sunday morning** (78, major, busier melody), **Night drive** (90, minor,
+  straighter swing), **Snowfall** (58, half-time, dark, wind), **Campfire**
+  (70, brushes, fire crackle), **Tokyo rooftop** (86, half-time, pentatonic
+  melody), **Library** (60, no drums, keys only). The list shows tempo and
+  texture; it scrolls when the window is short.
 - Generated live with Web Audio (`js/lofi.js`), so there are no audio files,
   no streams and nothing to license, and it never loops the same way twice:
   electric-piano chords strummed a little, a round bass, a swung and

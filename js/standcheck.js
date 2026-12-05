@@ -37,16 +37,44 @@ const StandCheck = (() => {
 
   const supported = () => !!navigator.mediaDevices?.getUserMedia;
 
-  function openCamera() {
-    return navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-      audio: false,
-    });
+  async function openCamera() {
+    try {
+      return await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false,
+      });
+    } catch (err) {
+      // Some webcams reject the size/facing hints: retry with no hints at all.
+      if (err?.name === 'OverconstrainedError') return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      throw err;
+    }
+  }
+
+  // Why the camera didn't open, as { short } for the break screen and
+  // { long } with the fix, for the setup screen.
+  function explain(err) {
+    const fromFile = location.protocol === 'file:';
+    if (err?.code === 'unsupported') return fromFile
+      ? { short: 'blocked for pages opened from a file', long: 'This browser blocks the camera for pages opened from a file. In the project folder run `npm start`, then open http://127.0.0.1:5178.' }
+      : { short: 'camera not available here', long: 'This browser does not allow camera access on this page. Try Chrome, or open http://127.0.0.1:5178 via `npm start`.' };
+    switch (err?.name) {
+      case 'NotAllowedError':
+      case 'SecurityError': return { short: 'camera blocked',
+        long: 'Camera blocked. Allow it for this page (camera icon in the address bar or site settings), and on a Mac also in System Settings → Privacy & Security → Camera for your browser. Then tick again.' };
+      case 'NotFoundError':
+      case 'OverconstrainedError': return { short: 'no camera found',
+        long: 'No camera found. Connect a webcam, or keep your iPhone nearby to use it as a camera (Continuity Camera). Then tick again.' };
+      case 'NotReadableError':
+      case 'AbortError': return { short: 'camera busy in another app',
+        long: 'The camera is busy or could not start. Close other apps using it (Zoom, FaceTime, Photo Booth…), then tick again.' };
+      default: return { short: 'detector failed to load',
+        long: `The stand-up check could not start (${err?.name || err?.message || 'unknown error'}). Check your internet connection: the detector loads from a CDN the first time.` };
+    }
   }
 
   // Ask for camera permission now (from a click), then release the camera.
   async function prime() {
-    if (!supported()) throw Object.assign(new Error('This browser has no camera access'), { code: 'unsupported' });
+    if (!supported()) throw Object.assign(new Error('no camera API'), { code: 'unsupported' });
     const s = await openCamera();
     s.getTracks().forEach(t => t.stop());
     load(); // fetch the model in the background
@@ -86,11 +114,8 @@ const StandCheck = (() => {
       timer = setInterval(tick, 250);
     } catch (err) {
       if (onChange !== cb) return;
-      const reason = err?.name === 'NotAllowedError' ? 'camera blocked'
-        : err?.name === 'NotFoundError' ? 'no camera found'
-        : err?.code === 'unsupported' ? 'camera not available here'
-        : 'detector failed to load';
-      report('error:' + reason);
+      console.info('[stand check]', err);
+      report('error:' + explain(err).short);
     }
   }
 
@@ -101,5 +126,5 @@ const StandCheck = (() => {
     onChange = () => {}; reported = null;
   }
 
-  return { supported, prime, preload: load, start, stop };
+  return { supported, explain, prime, preload: load, start, stop };
 })();

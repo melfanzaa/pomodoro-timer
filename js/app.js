@@ -207,7 +207,7 @@ $('setupForm').addEventListener('submit', (e) => {
 const standBox = $('standCheck');
 if (!StandCheck.supported()) {
   standBox.disabled = true;
-  setText($('standDesc'), 'Needs a camera and a browser that allows it here.');
+  setText($('standDesc'), StandCheck.explain({ code: 'unsupported' }).long);
 }
 standBox.addEventListener('change', async () => {
   setText($('standError'), '');
@@ -218,9 +218,8 @@ standBox.addEventListener('change', async () => {
   } catch (err) {
     standBox.checked = false;
     store.standCheck = false;
-    setText($('standError'), err?.name === 'NotAllowedError'
-      ? 'Camera blocked. Allow camera access for this page in your browser, then tick again.'
-      : 'No camera available, so the stand-up check stays off.');
+    console.info('[stand check]', err);
+    setText($('standError'), StandCheck.explain(err).long);
   }
   save();
 });

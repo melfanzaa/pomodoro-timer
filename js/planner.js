@@ -45,7 +45,7 @@ function planBreak(breakMin, { history = [], focusMin = 25, rand = Math.random }
   // Explain the plan in plain words.
   const notes = [];
   if (longSit && n > 1 && (chosen[0].area === 'Neck' || chosen[0].area === 'Back')) {
-    notes.push(`Opens with ${chosen[0].area.toLowerCase()}: you'll have sat for ${focusMin} min`);
+    notes.push(`Opens with ${chosen[0].area.toLowerCase()}: you'll have sat for ${fmtShort(focusMin * 60)}`);
   }
   const avoided = [...last].filter(id => !chosen.some(s => s.id === id));
   if (avoided.length) {

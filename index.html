@@ -55,10 +55,15 @@
           <input type="radio" name="rhythm" value="custom" aria-label="Custom rhythm">
           <span class="box" aria-hidden="true"></span>
           <span class="nums">
-            <input type="number" id="cFocus" min="5" max="180" step="1" value="40" inputmode="numeric" aria-label="Custom focus, in minutes"><small>min</small><i>/</i><input type="number" id="cBreak" min="1" max="60" step="1" value="8" inputmode="numeric" aria-label="Custom break, in minutes"><small>min</small>
+            <input type="number" id="cFocus" min="5" max="180" step="1" value="40" inputmode="numeric" aria-label="Custom focus length"><small class="unit-label">min</small><i>/</i><input type="number" id="cBreak" min="1" max="60" step="1" value="8" inputmode="numeric" aria-label="Custom break length"><small class="unit-label">min</small>
           </span>
           <span class="o-name">Custom</span>
-          <span class="o-desc">Type minutes, not seconds · focus 5–180 · break 1–60</span>
+          <span class="o-desc">
+            <span class="units" role="group" aria-label="Unit for custom lengths">
+              <button type="button" class="unit" data-unit="min" aria-pressed="true">Min</button><button type="button" class="unit" data-unit="sec" aria-pressed="false">Sec</button>
+            </span>
+            <span id="unitHint">focus 5–180 · break 1–60</span>
+          </span>
           <span class="tag" data-tag="custom" hidden>Suggested</span>
         </label>
       </div>

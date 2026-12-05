@@ -190,6 +190,18 @@ kbd {
 .opt input[type="number"]::-webkit-inner-spin-button,
 .opt input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .opt input[type="number"]:focus { outline: none; border-bottom-color: var(--accent); }
+/* Min / Sec switch for the custom row: two square 1px cells, the active one orange. */
+.opt .o-desc:has(.units) { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.units { display: inline-flex; }
+.unit {
+  font: inherit; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--dim); background: transparent; cursor: pointer;
+  border: 1px solid var(--line-2); padding: 6px 10px; min-height: 32px;
+}
+.unit + .unit { border-left: 0; }
+.unit[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.unit:focus-visible { outline: 1px solid var(--fg); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .unit[aria-pressed="false"]:hover { color: var(--fg); } }
 .opt input[type="number"][aria-invalid="true"] { border-bottom-color: var(--accent); color: var(--accent); }
 .field-error { color: var(--accent); font-size: 13px; letter-spacing: 0.04em; min-height: 1em; }
 
@@ -269,7 +281,7 @@ kbd {
   /* Test speed only: the "60×" flag takes the clock's place on phones. */
   .bar.top:has(.speed:not([hidden])) .cell:last-child { display: none; }
 
-  .opt { grid-template-columns: 24px 1fr auto; grid-template-areas: "box nums tag" "box name name" "box desc desc"; row-gap: 6px; padding: 18px 12px; }
+  .opt { grid-template-columns: 24px 1fr auto; grid-template-areas: "box nums nums" "box name tag" "box desc desc"; row-gap: 6px; padding: 18px 12px; }
   .opt .box { grid-area: box; align-self: start; margin-top: 10px; }
   .opt .nums { grid-area: nums; }
   .opt .o-name { grid-area: name; }

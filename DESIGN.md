@@ -218,6 +218,9 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
   then shows "Test speed N×" in orange, so test mode is never mistaken for real time.
 - Timers follow real elapsed time and keep running in a background tab
   (a 1 s interval takes over when requestAnimationFrame stops).
-- Custom rhythm inputs are minutes; each field carries its own "min" unit.
+- Custom rhythm has a Min / Sec switch (square 1px cells, active = orange fill).
+  Minutes: focus 5–180, break 1–60. Seconds, for trying the app out: 10–3600
+  each. Switching converts what is typed (5 min → 300 sec); each field shows
+  its unit; the choice is remembered with the rhythm.
 - `server.mjs` — serves `index.html`, `css/`, `js/` on 127.0.0.1:5178 and
   `POST /api/plan`. `npm start`; see README.md.

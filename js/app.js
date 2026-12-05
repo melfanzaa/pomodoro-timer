@@ -98,7 +98,9 @@ function show(screen) {
 function suggestion() {
   if (store.rhythm) {
     const r = store.rhythm;
-    const label = r.id === 'custom' ? `${r.focus} / ${r.brk}` : `${r.focus} / ${r.brk} ${RHYTHMS[r.id].name.toLowerCase()}`;
+    const label = r.id === 'custom'
+      ? `${r.focus} / ${r.brk}${r.unit === 'sec' ? ' sec' : ''}`
+      : `${r.focus} / ${r.brk} ${RHYTHMS[r.id].name.toLowerCase()}`;
     return { id: r.id, why: `you used ${label} last time` };
   }
   const h = new Date().getHours();
@@ -107,26 +109,46 @@ function suggestion() {
   return { id: '25-5', why: 'later in the day, keep blocks short' };
 }
 
+// Custom lengths can be typed in minutes (real use) or seconds (to try the app out).
+const UNITS = {
+  min: { mul: 60, focus: [5, 180], brk: [1, 60], word: 'minutes', short: 'min' },
+  sec: { mul: 1, focus: [10, 3600], brk: [10, 3600], word: 'seconds', short: 'sec' },
+};
+let unit = 'min';
+function setUnit(u) {
+  unit = u;
+  const U = UNITS[u];
+  document.querySelectorAll('.unit').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.unit === u)));
+  document.querySelectorAll('.unit-label').forEach(s => setText(s, U.short));
+  setText($('unitHint'), `focus ${U.focus[0]}–${U.focus[1]} · break ${U.brk[0]}–${U.brk[1]}`);
+  for (const [id, [lo, hi]] of [['cFocus', U.focus], ['cBreak', U.brk]]) { $(id).min = lo; $(id).max = hi; }
+}
+
 function readRhythm() {
   const id = document.querySelector('input[name="rhythm"]:checked')?.value || '25-5';
-  if (id !== 'custom') return { id, focus: RHYTHMS[id].focus, brk: RHYTHMS[id].brk, ok: true };
+  if (id !== 'custom') {
+    const R = RHYTHMS[id];
+    return { id, focus: R.focus, brk: R.brk, unit: 'min', focusSec: R.focus * 60, brkSec: R.brk * 60, ok: true };
+  }
+  const U = UNITS[unit];
   const f = Number($('cFocus').value), b = Number($('cBreak').value);
-  const fOk = Number.isInteger(f) && f >= 5 && f <= 180;
-  const bOk = Number.isInteger(b) && b >= 1 && b <= 60;
+  const inRange = (v, [lo, hi]) => Number.isInteger(v) && v >= lo && v <= hi;
+  const fOk = inRange(f, U.focus), bOk = inRange(b, U.brk);
   $('cFocus').setAttribute('aria-invalid', String(!fOk));
   $('cBreak').setAttribute('aria-invalid', String(!bOk));
-  const msg = !fOk ? 'Focus must be a whole number from 5 to 180 minutes.' : !bOk ? 'Break must be a whole number from 1 to 60 minutes.' : '';
+  const msg = !fOk ? `Focus must be a whole number from ${U.focus[0]} to ${U.focus[1]} ${U.word}.`
+    : !bOk ? `Break must be a whole number from ${U.brk[0]} to ${U.brk[1]} ${U.word}.` : '';
   setText($('customError'), msg);
-  return { id, focus: f, brk: b, ok: fOk && bOk };
+  return { id, focus: f, brk: b, unit, focusSec: f * U.mul, brkSec: b * U.mul, fOk, ok: fOk && bOk };
 }
 
 function updatePreview() {
   const r = readRhythm();
   if (r.id !== 'custom') { setText($('customError'), ''); $('cFocus').removeAttribute('aria-invalid'); $('cBreak').removeAttribute('aria-invalid'); }
   if (!r.ok) { setText($('planPreview'), ''); return; }
-  const n = Math.max(1, Math.min(6, Math.round(r.brk * 60 / 75)));
-  setText($('planPreview'), `Every ${r.brk}-min break: the coach plans ${n} stretch${n > 1 ? 'es' : ''}, different each time.`);
-  setText($('cellBv'), `${r.focus}/${r.brk}`);
+  const n = Math.max(1, Math.min(6, Math.round(r.brkSec / 75)));
+  setText($('planPreview'), `Every ${fmtShort(r.brkSec)} break: the coach plans ${n} stretch${n > 1 ? 'es' : ''}, different each time.`);
+  setText($('cellBv'), `${r.focus}/${r.brk}${r.unit === 'sec' ? 's' : ''}`);
 }
 
 function enterSetup() {
@@ -136,6 +158,7 @@ function enterSetup() {
   const sug = suggestion();
   document.querySelectorAll('.tag').forEach(t => { t.hidden = t.dataset.tag !== sug.id; });
   $('suggestNote').innerHTML = `Suggested: ${sug.id === 'custom' ? 'custom' : sug.id.replace('-', ' / ')} <span>— ${sug.why}.</span>`;
+  setUnit(store.rhythm?.id === 'custom' && store.rhythm.unit === 'sec' ? 'sec' : 'min');
   if (store.rhythm?.id === 'custom') { $('cFocus').value = store.rhythm.focus; $('cBreak').value = store.rhythm.brk; }
   const radio = document.querySelector(`input[name="rhythm"][value="${sug.id}"]`);
   if (radio) radio.checked = true;
@@ -147,15 +170,32 @@ function enterSetup() {
 
 $('setupForm').addEventListener('change', updatePreview);
 $('setupForm').addEventListener('input', updatePreview);
+document.querySelectorAll('.unit').forEach(b => b.addEventListener('click', () => {
+  document.querySelector('input[value="custom"]').checked = true;
+  const to = b.dataset.unit;
+  if (to !== unit) {
+    // Convert what's typed, so 5 min becomes 300 sec rather than an error.
+    const from = UNITS[unit], T = UNITS[to];
+    for (const [id, range] of [['cFocus', T.focus], ['cBreak', T.brk]]) {
+      const v = Number($(id).value);
+      if (Number.isFinite(v) && v > 0) {
+        $(id).value = Math.min(range[1], Math.max(range[0], Math.round(v * from.mul / T.mul)));
+      }
+    }
+  }
+  setUnit(to);
+  updatePreview();
+}));
 for (const id of ['cFocus', 'cBreak']) {
   $(id).addEventListener('focus', () => { document.querySelector('input[value="custom"]').checked = true; updatePreview(); });
 }
 $('setupForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const r = readRhythm();
-  if (!r.ok) { (r.focus >= 5 && r.focus <= 180 ? $('cBreak') : $('cFocus')).focus(); return; }
-  S.rhythmId = r.id; S.focusMin = r.focus; S.breakMin = r.brk; S.session = 0;
-  store.rhythm = { id: r.id, focus: r.focus, brk: r.brk }; save();
+  if (!r.ok) { (r.fOk ? $('cBreak') : $('cFocus')).focus(); return; }
+  // Lengths are kept in minutes internally; seconds become fractions of a minute.
+  S.rhythmId = r.id; S.focusMin = r.focusSec / 60; S.breakMin = r.brkSec / 60; S.session = 0;
+  store.rhythm = { id: r.id, focus: r.focus, brk: r.brk, unit: r.unit }; save();
   startFocus();
 });
 
@@ -174,7 +214,7 @@ const SOURCE_TEXT = {
 };
 function showPlan() {
   const p = S.plan;
-  setText($('fNextLabel'), `Next break · ${S.breakMin} min · ${SOURCE_TEXT[p.source]}`);
+  setText($('fNextLabel'), `Next break · ${fmtShort(S.breakMin * 60)} · ${SOURCE_TEXT[p.source]}`);
   setText($('fNext'), p.items.map(i => i.stretch.name).join('  →  '));
   setText($('fWhy'), p.source === 'local' && p.offline ? `${p.note} · ${p.offline}` : p.note);
 }
@@ -232,7 +272,7 @@ function startFocus() {
   show('focus');
   $('focus').classList.remove('paused');
   setText($('fPause').firstChild, 'Pause ');
-  setText($('fLabel'), `Focus · Session ${pad(S.session)} · ${S.focusMin} min`);
+  setText($('fLabel'), `Focus · Session ${pad(S.session)} · ${fmtShort(S.focusMin * 60)}`);
   showPlan();
   requestClaudePlan();
   setBar('Focus', ['Session', pad(S.session)], ['Length', mmss(S.phaseLen)]);

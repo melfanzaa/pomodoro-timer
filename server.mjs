@@ -75,7 +75,7 @@ async function planWithClaude({ breakMin, focusMin, history, localTime, session 
         role: 'user',
         content: JSON.stringify({
           break_seconds: total,
-          just_focused_minutes: focusMin,
+          just_focused_minutes: Math.round(focusMin * 10) / 10,
           session_today: session,
           local_time: localTime,
           recent_breaks: recent,
@@ -94,7 +94,7 @@ async function planWithClaude({ breakMin, focusMin, history, localTime, session 
   const seen = new Set();
   const items = plan.items.filter((it) => !seen.has(it.id) && seen.add(it.id));
   if (!items.length) throw new PlanError('Plan had no usable stretches', 502);
-  const raw = items.map((it) => Math.max(20, it.seconds));
+  const raw = items.map((it) => Math.max(1, it.seconds));
   const sum = raw.reduce((a, b) => a + b, 0);
   let acc = 0;
   const out = items.map((it, i) => {
@@ -139,7 +139,8 @@ async function readJson(req, limit = 32 * 1024) {
 
 function validInput(b) {
   const n = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
-  return b && n(b.breakMin, 1, 60) && n(b.focusMin, 1, 180) && Array.isArray(b.history)
+  // Minutes; may be fractional when the user typed seconds (10 s minimum).
+  return b && n(b.breakMin, 10 / 60, 60) && n(b.focusMin, 10 / 60, 180) && Array.isArray(b.history)
     && b.history.every((h) => Array.isArray(h) && h.every((id) => typeof id === 'string'));
 }
 

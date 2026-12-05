@@ -122,15 +122,21 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
 - After an 8 s grace period, while you're seated the break clock waits: the
   timer label says "Stand up to continue", the cue says "Stand up first", the
   status line turns orange and a low two-note beep sounds once.
-- Ticking the box opens a camera test on the setup screen: a 200 px grey,
-  mirrored live view with the detected face outlined by a 1px orange box, and
-  one line saying what the check would decide ("Face seen: this counts as
-  sitting" / "No face close by: this counts as standing"). It stops on
-  "Stop camera test" or when focus starts; "Test camera" runs it again.
-- On the break screen a 96 px view with the same face box sits beside the
-  status line, so it's always clear the camera is on. The camera shows as
-  soon as it opens (before the detector has loaded) and stops the moment the
-  break ends.
+- The camera picture lives in one floating view in the top-right corner,
+  under the top bar (200 px on setup, 160 px on breaks, 120 px on short
+  laptop screens, 140 px on phones): grey, mirrored, 1px frame, the detected
+  face outlined by a 1px orange box, and a status bar ("Sitting" /
+  "Standing ✓" / "Off · reason") with a −/+ button that folds it to the
+  bar (remembered). It shows whenever the camera is on, and the frame turns
+  orange while the timer is held.
+- On breaks the timer column moves down while the view is open so the
+  countdown is never covered; on short screens the plan list and note are
+  dropped to keep the controls visible. On phones the stretch name makes
+  room for it instead.
+- Ticking the box starts a camera test on the setup screen with one line
+  saying what the check would decide; it stops on "Stop camera test" or when
+  focus starts. The camera shows as soon as it opens (before the detector
+  has loaded) and stops the moment the break ends.
 - Frames never leave the device. The detector library and its 230 KB model
   are fetched from jsDelivr and Google's model storage on first use.
 - If the camera or model fails, the check says "off · <reason>" and the break

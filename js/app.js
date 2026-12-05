@@ -235,19 +235,21 @@ function startCamTest() {
   camTesting = true;
   setText($('camTestBtn'), 'Stop camera test');
   setText($('camTestText'), 'Starting camera…');
-  StandCheck.start($('testCam'), (state) => {
+  showCam(true);
+  StandCheck.start($('camVideo'), (state) => {
+    camState(state);
     const p = $('camTestText');
     if (state === 'loading') p.innerHTML = 'Starting camera and face detector…';
     else if (state === 'seated') p.innerHTML = '<b>Face seen: this counts as sitting.</b> During a break the timer waits until you stand up and step back.';
     else if (state === 'standing') p.innerHTML = '<b>No face close by: this counts as standing.</b> Sit in front of the screen to check that it sees you.';
     else { p.textContent = `Camera off · ${state.slice(6)}.`; stopCamTest(true); }
-  }, drawFace($('testCamBox')));
+  }, drawFace($('camBox')));
 }
 function stopCamTest(keepText) {
   if (!camTesting) return;
   camTesting = false;
   StandCheck.stop();
-  $('testCamBox').querySelector('.facebox').hidden = true;
+  showCam(false);
   setText($('camTestBtn'), 'Test camera');
   if (!keepText) setText($('camTestText'), 'Camera off. Test it any time to see what the check sees.');
 }
@@ -376,8 +378,39 @@ function startStandCheck() {
   S.stand = 'loading';
   S.standGraceUntil = performance.now() + 8000;
   $('bStand').hidden = false;
-  StandCheck.start($('standCam'), (state) => { S.stand = state; }, drawFace($('standCamBox')));
+  showCam(true);
+  StandCheck.start($('camVideo'), (state) => { S.stand = state; camState(state); }, drawFace($('camBox')));
 }
+/* Floating camera view (top-right). Visible whenever the camera is on; "Hide"
+ * folds it to its status bar (remembered), the camera itself keeps running. */
+function showCam(on) {
+  const f = $('camFloat');
+  f.hidden = !on;
+  f.classList.remove('seated');
+  f.querySelector('.facebox').hidden = true;
+  setCamCollapsed(!!store.camCollapsed);
+  if (on) setText($('camState'), 'Starting…');
+}
+function camState(state) {
+  const t = state === 'loading' ? 'Starting…'
+    : state === 'seated' ? 'Sitting'
+    : state === 'standing' ? 'Standing ✓'
+    : `Off · ${state.slice(6)}`;
+  setText($('camState'), t);
+  $('camState').title = t; // full text if it's cut off
+}
+function setCamCollapsed(c) {
+  $('camFloat').classList.toggle('collapsed', c);
+  setText($('camHide'), c ? '+' : '−');
+  const label = c ? 'Show camera view' : 'Hide camera view';
+  $('camHide').setAttribute('aria-label', label); $('camHide').title = label;
+  $('camHide').setAttribute('aria-expanded', String(!c));
+}
+$('camHide').addEventListener('click', () => {
+  store.camCollapsed = !store.camCollapsed; save();
+  setCamCollapsed(store.camCollapsed);
+});
+
 // Draw the detected face (fractions of the frame) as a box on a mirrored view.
 function drawFace(box) {
   const fb = box.querySelector('.facebox');
@@ -395,6 +428,7 @@ function drawFace(box) {
 function stopStandCheck() {
   StandCheck.stop();
   stopCamTest();
+  showCam(false);
   S.stand = null; S.holding = false;
   $('bStand').hidden = true;
   $('bStand').classList.remove('seated');
@@ -414,6 +448,7 @@ function renderStand() {
   else text = 'still seated · the timer waits until you stand';
   setText($('bStandText'), text);
   $('bStand').classList.toggle('seated', S.holding);
+  $('camFloat').classList.toggle('seated', S.holding);
 }
 
 function mountCoach(stretch) {

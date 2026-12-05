@@ -222,19 +222,50 @@ kbd {
 .cam video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); filter: grayscale(1) contrast(1.1); }
 .cam .facebox { position: absolute; border: 1px solid var(--accent); pointer-events: none; }
 
-/* Camera test on the setup screen. */
+/* Floating camera view, top-right under the top bar. */
+.camfloat {
+  position: fixed; top: 64px; right: 16px; z-index: 20;
+  width: 200px; background: var(--bg); border: 1px solid var(--line-2);
+}
+.camfloat .cam { width: 100%; border: 0; border-bottom: 1px solid var(--line-2); }
+.camfloat-bar {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim);
+}
+.camfloat-bar .live { width: 6px; height: 6px; background: var(--accent); flex: none; }
+.camfloat-bar #camState { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.camfloat-bar button {
+  font: inherit; color: var(--dim); background: transparent; cursor: pointer;
+  border: 1px solid var(--line-2); min-width: 24px; min-height: 24px; padding: 0 6px; flex: none;
+}
+.camfloat-bar button:focus-visible { outline: 1px solid var(--fg); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) { .camfloat-bar button:hover { color: var(--fg); } }
+.camfloat.collapsed { width: auto; }
+.camfloat.collapsed .cam { display: none; }
+/* On the break screen: a little smaller, and the timer column moves down
+   while the view is open, so the countdown is never covered. */
+body:has(#break:not([hidden])) .camfloat:not(.collapsed) { width: 160px; }
+body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .timer { padding-top: 176px; overflow-y: auto; }
+.camfloat.seated { border-color: var(--accent); }
+/* Short laptop screens: smaller view, and drop the plan list + note (secondary)
+   so the controls stay on screen. */
+@media (min-aspect-ratio: 1/1) and (max-height: 760px) {
+  body:has(#break:not([hidden])) .camfloat:not(.collapsed) { width: 120px; }
+  body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .timer { padding-top: 140px; }
+  body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .timer :is(.plan, .why) { display: none; }
+}
+.camfloat.seated #camState { color: var(--accent); }
+
+/* Camera test on the setup screen (the picture is in the floating view). */
 .cam-test { display: flex; align-items: center; gap: 20px; padding: 16px 20px 20px 68px; border-bottom: 1px solid var(--line); }
-.cam-test .cam { width: 200px; }
 .cam-test-side { display: grid; gap: 14px; justify-items: start; }
 .cam-test-side p { font-size: 14px; line-height: 1.5; color: var(--dim); max-width: 46ch; }
 .cam-test-side p b { font-weight: normal; color: var(--fg); }
 
-/* Stand check status on the break screen: small camera view + one line. */
+/* Stand check status on the break screen: one line (picture is in the floating view). */
 .stand { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
-.stand .cam { width: 96px; }
 .stand p { font-size: 14px; line-height: 1.4; }
 .stand .label { margin-right: 8px; }
-.stand.seated .cam { border-color: var(--accent); }
 .stand.seated #bStandText { color: var(--accent); }
 
 .field-error { color: var(--accent); font-size: 13px; letter-spacing: 0.04em; min-height: 1em; }
@@ -288,7 +319,7 @@ kbd {
 #stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 #stage svg { height: 100%; width: 100%; display: block; }
 
-.timer { justify-content: center; gap: 2.4vh; }
+.timer { justify-content: safe center; gap: 2.4vh; }
 .countdown {
   font-size: clamp(56px, 8.2vw, 200px);
   line-height: 0.9;
@@ -321,7 +352,12 @@ kbd {
   .check .c-name { grid-area: name; }
   .check .c-desc { grid-area: desc; }
   .cam-test { padding: 12px 12px 18px 56px; flex-wrap: wrap; }
-  .cam-test .cam { width: 160px; }
+  .camfloat { top: 56px; right: 10px; width: 140px; }
+  body:has(#break:not([hidden])) .camfloat:not(.collapsed) { width: 140px; }
+  /* Stacked layout: the view sits beside the stretch name, not the countdown. */
+  body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .timer { padding-top: 0; }
+  body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .stretch { padding-right: 160px; min-height: 150px; }
+  body:has(#break:not([hidden])):has(.camfloat:not([hidden]).collapsed) .stretch { padding-right: 160px; }
   .opt { grid-template-columns: 24px 1fr auto; column-gap: 20px; grid-template-areas: "box nums nums" "box name tag" "box desc desc"; row-gap: 6px; padding: 18px 12px; }
   .opt .box { grid-area: box; align-self: start; margin-top: 10px; }
   .opt .nums { grid-area: nums; }

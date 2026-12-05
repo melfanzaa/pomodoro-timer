@@ -72,7 +72,6 @@
       </label>
       <p class="field-error" id="standError" role="alert"></p>
       <div class="cam-test" id="camTest" hidden>
-        <div class="cam" id="testCamBox"><video id="testCam" muted playsinline aria-hidden="true"></video><i class="facebox" hidden></i></div>
         <div class="cam-test-side">
           <p id="camTestText" aria-live="polite"></p>
           <button class="btn ghost" type="button" id="camTestBtn">Test camera</button>
@@ -125,7 +124,6 @@
       <div class="countdown" id="bCountdown" role="timer">05:00</div>
       <div class="progress"><i id="bProgress"></i></div>
       <div class="stand" id="bStand" hidden>
-        <div class="cam" id="standCamBox"><video id="standCam" muted playsinline aria-hidden="true"></video><i class="facebox" hidden></i></div>
         <p aria-live="polite"><span class="label">Stand check</span> <span id="bStandText"></span></p>
       </div>
       <div class="timer-meta label">
@@ -145,6 +143,16 @@
       </div>
     </section>
   </main>
+
+  <!-- Floating camera view, top-right: shown whenever the stand check camera is on. -->
+  <aside class="camfloat" id="camFloat" hidden aria-label="Camera view">
+    <div class="cam" id="camBox"><video id="camVideo" muted playsinline aria-hidden="true"></video><i class="facebox" hidden></i></div>
+    <div class="camfloat-bar">
+      <span class="live" aria-hidden="true"></span>
+      <span id="camState">Camera</span>
+      <button type="button" id="camHide" aria-expanded="true" aria-label="Hide camera view" title="Hide camera view">−</button>
+    </div>
+  </aside>
 
   <footer class="bar bottom">
     <span id="hint">Phone stays in your pocket.</span>

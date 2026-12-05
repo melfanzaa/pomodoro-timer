@@ -5,6 +5,8 @@
   --line: #2a2a2a;
   --line-2: #3a3a3a;
   --accent: #ff6a1a;
+  --card: #131313;      /* rhythm card fill */
+  --card-bar: #1c1c1c;  /* rhythm card title bar */
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -177,7 +179,7 @@ kbd {
   position: relative; flex: none; width: var(--card-w);
   scroll-snap-align: center;
   display: flex; flex-direction: column;
-  border: 1px solid var(--line-2); background: var(--bg);
+  border: 1px solid var(--line-2); background: var(--card);
   transition: border-color 160ms ease-out;
 }
 /* Fade the contents, not the card: its solid background keeps the ASCII field out. */
@@ -191,13 +193,27 @@ kbd {
 .rcard input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
 .rcard:has(input[type="radio"]:focus-visible) { outline: 1px solid var(--fg); outline-offset: 3px; }
 
+/* Title bar like a desktop terminal window: three window dots on the left,
+   the path centred, the [ ] / [x] mark on the right. Dots are grey on
+   unselected cards (an inactive window) and red / yellow / green on the
+   selected one. The dots are the only round shapes in the UI. */
 .rc-bar {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 8px 12px; border-bottom: 1px solid var(--line-2);
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 9px 12px; background: var(--card-bar); border-bottom: 1px solid var(--line-2);
   font-size: 12px; letter-spacing: 0.06em; color: var(--dim);
 }
+.rc-bar::before {
+  content: ""; flex: none; width: 10px; height: 10px; margin-right: 36px; border-radius: 50%;
+  --d1: #4a4a4a; --d2: #4a4a4a; --d3: #4a4a4a;
+  background: var(--d1);
+  box-shadow: 16px 0 0 var(--d2), 32px 0 0 var(--d3);
+}
+.rc-path { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-mark { flex: none; width: 46px; text-align: right; }
 .rc-mark::after { content: "[ ]"; }
-.rcard:has(input:checked) .rc-bar { background: var(--accent); color: var(--bg); border-bottom-color: var(--accent); }
+.rcard:has(input:checked) .rc-bar { color: var(--fg); border-bottom-color: var(--accent); }
+.rcard:has(input:checked) .rc-bar::before { --d1: #ff5f57; --d2: #febc2e; --d3: #28c840; }
+.rcard:has(input:checked) .rc-mark { color: var(--accent); }
 .rcard:has(input:checked) .rc-mark::after { content: "[x]"; }
 
 .rc-body { display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 20px; }

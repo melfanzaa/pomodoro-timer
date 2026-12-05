@@ -55,8 +55,9 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
   viewport edges, like the panel grid in ref 03.
 - **Few boxes.** Regions are separated by rules, not surfaces; no rounded
   containers. The one exception is the setup rhythm picker: its options are
-  **terminal-window cards** (see 01 Setup), 1px frames on the page colour,
-  never a lighter fill.
+  **terminal-window cards** (see 01 Setup): a slightly lighter fill
+  (`#131313`, title bar `#1c1c1c`) inside a 1px frame. Their three window
+  dots are the only round shapes in the UI.
 - Corners are square. `border-radius: 0` everywhere in the product UI.
 - **Live marker = solid orange square.** Never use `▸`, `›`, or chevrons as
   decoration: they read as disclosure toggles and promise a click that does
@@ -75,14 +76,16 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
   - first visit: by time of day (morning → 50/10, afternoon/evening → 25/5);
   - returning: the rhythm used last time.
   Options are **cards in a sideways strip** (a radio group): each card is a
-  terminal window — a title bar with a path (`~/rhythm/classic`) and a
-  `[ ]` / `[x]` mark, then index, the numbers, a focus:break bar drawn in
+  terminal window — a title bar with three window dots on the left, the
+  path centred (`~/rhythm/classic`) and a `[ ]` / `[x]` mark on the right, then index, the numbers, a focus:break bar drawn in
   block characters (grey focus, orange break), name and use. Cards are
   320 px (min(300px, 78vw) on phones) and snap to the centre. The card in
   the middle is the selected one: swipe (touch / trackpad), drag (mouse),
   ← → keys or the arrow buttons move it, and clicking a card brings it to
   the middle. Unselected cards sit at 55% opacity; the selected card gets an
-  orange frame and an orange title bar. A counter (`02 / 04`) sits above.
+  orange frame, an orange line under the title bar, an orange `[x]`, and
+  its window dots turn red / yellow / green (grey on the others, like
+  inactive windows). A counter (`02 / 04`) sits above.
 
 ### ASCII background
 

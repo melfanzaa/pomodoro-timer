@@ -452,6 +452,39 @@ function tearReceipt() {
 }
 addEventListener('resize', () => { if (S.screen === 'focus') tearReceipt(); });
 
+/* The receipt can be picked up and moved around (mouse / pen; touch keeps
+ * scrolling the page). It stays at least 48px on screen, double-click puts it
+ * back, and a new session starts it in its place. */
+const receiptDrag = (() => {
+  const wrap = document.querySelector('.receipt-wrap');
+  let dx = 0, dy = 0, start = null;
+  const apply = () => { wrap.style.translate = dx || dy ? `${dx}px ${dy}px` : ''; };
+  const clamp = () => {
+    const r = wrap.getBoundingClientRect(), keep = 48;
+    const bx = r.left - dx, by = r.top - dy; // resting position
+    dx = Math.min(innerWidth - keep - bx, Math.max(keep - bx - r.width, dx));
+    dy = Math.min(innerHeight - keep - by, Math.max(keep - by - r.height, dy));
+  };
+  wrap.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || e.button !== 0) return;
+    e.preventDefault();
+    start = { x: e.clientX - dx, y: e.clientY - dy };
+    wrap.setPointerCapture(e.pointerId);
+    wrap.classList.add('dragging');
+  });
+  wrap.addEventListener('pointermove', (e) => {
+    if (!start) return;
+    dx = e.clientX - start.x; dy = e.clientY - start.y;
+    clamp(); apply();
+  });
+  const drop = () => { if (!start) return; start = null; wrap.classList.remove('dragging'); };
+  wrap.addEventListener('pointerup', drop);
+  wrap.addEventListener('pointercancel', drop);
+  wrap.addEventListener('dblclick', () => { dx = dy = 0; apply(); });
+  addEventListener('resize', () => { if (dx || dy) { clamp(); apply(); } });
+  return { reset() { dx = dy = 0; apply(); } };
+})();
+
 // Served by server.mjs: ask Claude for the plan. From file:// there is no server: stay local.
 async function requestClaudePlan() {
   if (!/^https?:$/.test(location.protocol) || noPlanner) return;
@@ -504,6 +537,7 @@ async function requestClaudePlan() {
 
 /* ---------- 02 Focus ---------- */
 function startFocus() {
+  receiptDrag.reset();
   S.session++;
   S.phaseStart = S.vt; S.phaseLen = S.focusMin * 60; S.paused = false;
   S.plan = withEnds({ ...planBreak(S.breakMin, { history: store.history, focusMin: S.focusMin }), source: 'local' });

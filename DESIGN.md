@@ -136,7 +136,9 @@ left out of the forest band. Reduced motion: still, cat sitting.
   (`01  NAME ... 01:15`), TOTAL, the coach's reason, planner, a barcode and
   `STAND UP / STRETCH / COME BACK`. A printer cut along the top, a ragged hand
   tear along the bottom (clip-path, fixed per session), two folds as flat
-  1px lines. Below it: Pause (Space), Break now (B), End session. No
+  1px lines. It can be picked up and moved anywhere with a mouse or pen (lifts a
+  little while held, stays 48px on screen; double-click puts it back; a new
+  session resets it). Touch keeps scrolling the page. Below it: Pause (Space), Break now (B), End session. No
   coach animation here: focus time stays calm.
 - **03 Break** — starts automatically when focus ends (two-tone beep). The
   three-column break layout, one stretch at a time from the coach's plan.

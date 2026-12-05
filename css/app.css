@@ -493,7 +493,19 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
    bottom (clip-path from tearReceipt() in app.js). */
 /* Shadow sits on the wrapper: the receipt's clip-path would cut a box-shadow
    off, a drop-shadow filter follows the torn outline instead. */
-.receipt-wrap { max-width: 380px; filter: drop-shadow(0 18px 24px rgba(0,0,0,.6)) drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+.receipt-wrap {
+  max-width: 380px; position: relative; z-index: 2;
+  filter: drop-shadow(0 18px 24px rgba(0,0,0,.6)) drop-shadow(0 3px 5px rgba(0,0,0,.5));
+  transition: filter .2s ease, scale .2s ease;
+}
+/* Draggable (js: receiptDrag). Picked up = lifted a little: bigger, deeper shadow. */
+@media (pointer: fine) {
+  .receipt-wrap { cursor: grab; user-select: none; }
+  .receipt-wrap.dragging {
+    cursor: grabbing; scale: 1.02;
+    filter: drop-shadow(0 32px 36px rgba(0,0,0,.7)) drop-shadow(0 6px 10px rgba(0,0,0,.5));
+  }
+}
 .receipt {
   --ink: var(--fg); --ink-2: var(--dim);
   position: relative; color: var(--ink);

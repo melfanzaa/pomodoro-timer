@@ -6,6 +6,11 @@
  */
 const $ = (id) => document.getElementById(id);
 const SPEED = Math.max(1, Number(new URLSearchParams(location.search).get('speed')) || 1);
+if (SPEED > 1) {
+  const f = document.getElementById('speedFlag');
+  f.innerHTML = `<span class="hide-narrow">Test speed&nbsp;</span>${SPEED}×`;
+  f.hidden = false;
+}
 
 const RHYTHMS = {
   '25-5': { focus: 25, brk: 5, name: 'Classic' },
@@ -227,7 +232,7 @@ function startFocus() {
   show('focus');
   $('focus').classList.remove('paused');
   setText($('fPause').firstChild, 'Pause ');
-  setText($('fLabel'), `Focus · Session ${pad(S.session)}`);
+  setText($('fLabel'), `Focus · Session ${pad(S.session)} · ${S.focusMin} min`);
   showPlan();
   requestClaudePlan();
   setBar('Focus', ['Session', pad(S.session)], ['Length', mmss(S.phaseLen)]);
@@ -369,16 +374,24 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'Enter' && S.screen === 'break' && S.done && e.target.tagName !== 'BUTTON') startFocus();
 });
 
-/* ---------- Loop ---------- */
+/* ---------- Loop ----------
+ * The clock follows real elapsed time, so a timer keeps running while the tab
+ * is in the background (browsers stop requestAnimationFrame there). A 1 s
+ * interval keeps the phases moving while hidden: focus still ends, the break
+ * still starts and beeps, and the tab title shows the countdown. */
 let last = performance.now();
-function loop(now) {
-  const dtReal = Math.min(0.25, (now - last) / 1000);
+function tick(now) {
+  const dt = Math.max(0, (now - last) / 1000);
   last = now;
-  if (S.screen !== 'setup' && !S.paused) S.vt += dtReal * SPEED;
+  if (S.screen !== 'setup' && !S.paused) S.vt += dt * SPEED;
   if (S.screen === 'focus') renderFocus();
-  else if (S.screen === 'break') renderBreak(dtReal);
+  else if (S.screen === 'break') renderBreak(Math.min(0.25, dt)); // animation never jumps
+}
+function loop(now) {
+  tick(now);
   requestAnimationFrame(loop);
 }
+setInterval(() => { if (document.hidden) tick(performance.now()); }, 1000);
 
 function tickClock() {
   const d = new Date();

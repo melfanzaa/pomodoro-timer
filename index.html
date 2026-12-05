@@ -12,6 +12,7 @@
 <div class="app">
   <header class="bar top">
     <span class="cell mode"><span class="dot"></span><span id="mode">Pomodoro · Setup</span></span>
+    <span class="cell speed" id="speedFlag" hidden title="Timers run faster for testing. Remove ?speed from the address for real time."></span>
     <span class="cell hide-narrow"><span class="k" id="cellAk">Sessions today</span><span class="v" id="cellAv">0</span></span>
     <span class="cell hide-narrow"><span class="k" id="cellBk">Rhythm</span><span class="v" id="cellBv">—</span></span>
     <span class="fill hide-narrow" aria-hidden="true"></span>
@@ -54,10 +55,10 @@
           <input type="radio" name="rhythm" value="custom" aria-label="Custom rhythm">
           <span class="box" aria-hidden="true"></span>
           <span class="nums">
-            <input type="number" id="cFocus" min="5" max="180" step="1" value="40" inputmode="numeric" aria-label="Custom focus minutes"><i>/</i><input type="number" id="cBreak" min="1" max="60" step="1" value="8" inputmode="numeric" aria-label="Custom break minutes"><small>min</small>
+            <input type="number" id="cFocus" min="5" max="180" step="1" value="40" inputmode="numeric" aria-label="Custom focus, in minutes"><small>min</small><i>/</i><input type="number" id="cBreak" min="1" max="60" step="1" value="8" inputmode="numeric" aria-label="Custom break, in minutes"><small>min</small>
           </span>
           <span class="o-name">Custom</span>
-          <span class="o-desc">Focus 5–180 min · break 1–60 min</span>
+          <span class="o-desc">Type minutes, not seconds · focus 5–180 · break 1–60</span>
           <span class="tag" data-tag="custom" hidden>Suggested</span>
         </label>
       </div>

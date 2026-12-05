@@ -214,6 +214,10 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
   Claude sees is the same one the coach draws) · `js/planner.js` — local planner ·
   `js/coach.js` — robot drawing + animation · `js/app.js` — flow, timers,
   storage (`localStorage` key `pomo.v1`).
-- `?speed=N` in the URL runs the timers N× faster, for testing.
+- `?speed=N` in the URL runs the timers N× faster, for testing. The top bar
+  then shows "Test speed N×" in orange, so test mode is never mistaken for real time.
+- Timers follow real elapsed time and keep running in a background tab
+  (a 1 s interval takes over when requestAnimationFrame stops).
+- Custom rhythm inputs are minutes; each field carries its own "min" unit.
 - `server.mjs` — serves `index.html`, `css/`, `js/` on 127.0.0.1:5178 and
   `POST /api/plan`. `npm start`; see README.md.

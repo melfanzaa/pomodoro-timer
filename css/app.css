@@ -37,6 +37,7 @@ body {
   color: var(--dim);
 }
 .bar.bottom { border-top: 1px solid var(--line); }
+.bar.top .cell.speed { color: var(--accent); }
 .bar .dot {
   display: inline-block; width: 8px; height: 8px;
   background: var(--accent); margin-right: 10px; vertical-align: 1px;
@@ -151,7 +152,7 @@ kbd {
 .opt {
   position: relative;
   display: grid;
-  grid-template-columns: 28px minmax(170px, 220px) 160px 1fr auto;
+  grid-template-columns: 28px minmax(240px, 280px) 140px 1fr auto;
   align-items: center;
   gap: 20px;
   padding: 22px 20px;
@@ -169,6 +170,7 @@ kbd {
 .opt .nums { font-size: clamp(30px, 3vw, 48px); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 0.15em; }
 .opt .nums i { font-style: normal; color: var(--dim); }
 .opt .nums small { font-size: 13px; color: var(--dim); letter-spacing: 0.08em; margin-left: 6px; }
+.opt .nums small + i { margin-left: 0.35em; }
 .opt .o-name { text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; }
 .opt .o-desc { color: var(--dim); font-size: 14px; }
 .opt .tag {
@@ -264,6 +266,8 @@ kbd {
   .bar.top .cell { padding: 0 6vw; }
   .bar.top .mode { padding-left: 6vw; }
   .hide-narrow { display: none !important; }
+  /* Test speed only: the "60×" flag takes the clock's place on phones. */
+  .bar.top:has(.speed:not([hidden])) .cell:last-child { display: none; }
 
   .opt { grid-template-columns: 24px 1fr auto; grid-template-areas: "box nums tag" "box name name" "box desc desc"; row-gap: 6px; padding: 18px 12px; }
   .opt .box { grid-area: box; align-self: start; margin-top: 10px; }

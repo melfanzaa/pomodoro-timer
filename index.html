@@ -26,14 +26,6 @@
       <h1 class="title">Pick your focus / break rhythm</h1>
       <p class="suggest" id="suggestNote"></p>
 
-      <div class="cards-head">
-        <span class="label" id="cardCount" aria-live="polite">01 / 04</span>
-        <span class="label cards-hint">Swipe, drag or use ← → to browse</span>
-        <span class="cards-nav">
-          <button class="btn arrow" type="button" id="prevCard" aria-label="Previous rhythm">←</button>
-          <button class="btn arrow" type="button" id="nextCard" aria-label="Next rhythm">→</button>
-        </span>
-      </div>
       <div class="cards" id="cards" role="radiogroup" aria-label="Focus and break length">
         <label class="rcard">
           <input type="radio" name="rhythm" value="25-5" aria-label="Classic: 25 minutes focus, 5 minutes break">
@@ -80,6 +72,10 @@
             <span class="o-desc">Your own lengths, mm:ss <span class="rc-edit">[ edit ]</span></span>
           </span>
         </label>
+      </div>
+      <div class="cards-nav">
+        <button class="btn arrow" type="button" id="prevCard" aria-label="Previous rhythm">←</button>
+        <button class="btn arrow" type="button" id="nextCard" aria-label="Next rhythm">→</button>
       </div>
       <p class="field-error" id="customError" role="alert"></p>
 

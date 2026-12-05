@@ -232,7 +232,6 @@ function ratioBar(fSec, bSec) {
 }
 function syncCards() {
   const i = cardIndex();
-  setText($('cardCount'), `${String(i + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`);
   $('prevCard').disabled = i === 0;
   $('nextCard').disabled = i === cards.length - 1;
   setText($('cFocusView'), $('cFocus').value);

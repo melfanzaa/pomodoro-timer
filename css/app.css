@@ -141,7 +141,7 @@ kbd {
 .controls { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ---------- Setup ---------- */
-.setup { overflow-y: auto; display: flex; justify-content: center; }
+.setup { overflow-y: auto; overflow-x: hidden; display: flex; justify-content: center; }
 .setup-inner { width: min(1080px, 100%); padding: 6vh 4vw 4vh; display: flex; flex-direction: column; gap: 3vh; }
 .title {
   font-size: clamp(28px, 3.4vw, 56px);
@@ -158,9 +158,7 @@ kbd {
    Terminal windows in a row: a 1px frame, a title bar with a path and a
    [x] mark, and a body. Scrolls sideways with snap (swipe, drag, ← →); the
    card that settles in the middle is the selected one. */
-.cards-head { display: flex; align-items: center; gap: 20px; }
-.cards-head .cards-hint { flex: 1; }
-.cards-nav { display: flex; gap: 8px; }
+.cards-nav { display: flex; justify-content: center; gap: 8px; }
 .btn.arrow { min-width: 44px; justify-content: center; padding: 0 12px; }
 .btn.arrow:disabled { opacity: 0.35; cursor: default; }
 
@@ -169,7 +167,10 @@ kbd {
   display: flex; gap: 20px;
   overflow-x: auto; overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; scrollbar-width: none;
-  padding: 6px calc(50% - var(--card-w) / 2);
+  /* Full-bleed: the strip runs edge to edge of the window, so neighbouring
+     cards slide off the screen instead of being cut at the column edge. */
+  margin-inline: calc(50% - 50vw);
+  padding: 6px calc(50vw - var(--card-w) / 2);
   cursor: grab;
 }
 .cards::-webkit-scrollbar { display: none; }
@@ -434,8 +435,6 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
   body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .stretch { padding-right: 160px; min-height: 150px; }
   body:has(#break:not([hidden])):has(.camfloat:not([hidden]).collapsed) .stretch { padding-right: 160px; }
   .cards { --card-w: min(300px, 78vw); gap: 14px; }
-  .cards-head .cards-hint { display: none; }
-  .cards-head { justify-content: space-between; }
 
   .big { font-size: clamp(80px, 26vw, 260px); }
 

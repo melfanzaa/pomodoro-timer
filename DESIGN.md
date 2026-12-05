@@ -91,7 +91,9 @@ No gradients. No glow, blur, or shadows. No translucency. Flat fills only.
   the middle. Unselected cards sit at 55% opacity; the selected card gets an
   orange frame, an orange line under the title bar, an orange `[x]`, and
   its window dots turn red / yellow / green, Apple style (grey on the
-  others, like inactive windows, until hovered). A counter (`02 / 04`) sits above.
+  others, like inactive windows, until hovered). The strip is full-bleed (edge to
+  edge of the window, neighbours slide off-screen), with ← → buttons centred
+  under it; no counter or hint text.
 
 ### ASCII background
 

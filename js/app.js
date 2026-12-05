@@ -177,7 +177,7 @@ function enterSetup() {
   const radio = document.querySelector(`input[name="rhythm"][value="${sug.id}"]`);
   if (radio) radio.checked = true;
   requestAnimationFrame(() => { markScrolls(); cardsEl.scrollLeft = 0; revealCard(cardIndex(), false); });
-  setBar('Pomodoro · Setup', ['Sessions today', pad(store.days[today()] || 0)], ['Rhythm', '—']);
+  setBar('Pomodoro / Setup', ['Sessions today', pad(store.days[today()] || 0)], ['Rhythm', '—']);
   standBox.checked = !!store.standCheck && !standBox.disabled;
   setText($('standError'), '');
   stopStandCheck();
@@ -418,7 +418,7 @@ const SOURCE_TEXT = {
 };
 function showPlan() {
   const p = S.plan;
-  setText($('fNextLabel'), `Next break · ${fmtShort(S.breakMin * 60)} · ${SOURCE_TEXT[p.source]}`);
+  setText($('fNextLabel'), `Next break / ${fmtShort(S.breakMin * 60)} / ${SOURCE_TEXT[p.source]}`);
   setText($('fNext'), p.items.map(i => i.stretch.name).join('  →  '));
   setText($('fWhy'), p.source === 'local' && p.offline ? `${p.note} · ${p.offline}` : p.note);
 }
@@ -484,7 +484,7 @@ function startFocus() {
   show('focus');
   $('focus').classList.remove('paused');
   setText($('fPause').firstChild, 'Pause ');
-  setText($('fLabel'), `Focus · Session ${pad(S.session)} · ${fmtShort(S.focusMin * 60)}`);
+  setText($('fLabel'), `Focus / Session ${pad(S.session)} / ${fmtShort(S.focusMin * 60)}`);
   showPlan();
   requestClaudePlan();
   setBar('Focus', ['Session', pad(S.session)], ['Length', mmss(S.phaseLen)]);
@@ -634,8 +634,8 @@ function renderBreak(dtReal) {
       S.coachIdx = i;
       const st = S.plan.items[i].stretch;
       mountCoach(st);
-      setText($('bLabel'), `Stretch ${i + 1} of ${n} · ${st.area}`);
-      setBar('Break · Stand up', ['Stretch', `${pad(i + 1)}/${pad(n)}`], ['Length', mmss(S.phaseLen)]);
+      setText($('bLabel'), `Stretch ${i + 1} of ${n} / ${st.area}`);
+      setBar('Break / Stand up', ['Stretch', `${pad(i + 1)}/${pad(n)}`], ['Length', mmss(S.phaseLen)]);
       [...$('bPlan').children].forEach((li, k) => { li.className = k < i ? 'done' : k === i ? 'now' : ''; });
       $('bNext').disabled = i >= n - 1;
       if (i > 0) beep([784]);
@@ -662,7 +662,7 @@ function finishBreak() {
   S.done = true;
   stopStandCheck();
   mountCoach(WAVE);
-  setText($('bLabel'), `Break done · ${S.plan.items.length} stretch${S.plan.items.length > 1 ? 'es' : ''}`);
+  setText($('bLabel'), `Break done / ${S.plan.items.length} stretch${S.plan.items.length > 1 ? 'es' : ''}`);
   setText($('bTimerLabel'), 'Break over');
   setText($('bCountdown'), '00:00');
   $('bProgress').style.transform = 'scaleX(0)';

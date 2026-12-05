@@ -12,7 +12,7 @@
 <canvas id="ascii" aria-hidden="true"></canvas>
 <div class="app">
   <header class="bar top">
-    <span class="cell mode"><span class="dot"></span><span id="mode">Pomodoro · Setup</span></span>
+    <span class="cell mode"><span class="dot"></span><span id="mode">Pomodoro / Setup</span></span>
     <span class="cell speed" id="speedFlag" hidden title="Timers run faster for testing. Remove ?speed from the address for real time."></span>
     <span class="cell hide-narrow"><span class="k" id="cellAk">Sessions today</span><span class="v" id="cellAv">0</span></span>
     <span class="cell hide-narrow"><span class="k" id="cellBk">Rhythm</span><span class="v" id="cellBv">—</span></span>
@@ -105,7 +105,7 @@
     <form class="modal-win" id="customForm" novalidate>
       <div class="rc-bar"><span class="rc-path" id="cmTitle">~/rhythm/custom</span><button class="modal-x" type="button" id="cmClose" aria-label="Close">esc</button></div>
       <div class="modal-body">
-        <span class="label">Set your own rhythm · mm:ss</span>
+        <span class="label">Set your own rhythm / mm:ss</span>
         <div class="modal-fields">
           <label class="mfield"><span class="label">Focus</span><input type="text" class="clock" id="mFocus" placeholder="25:00" maxlength="6" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mHint"></label>
           <i aria-hidden="true">/</i>
@@ -124,7 +124,7 @@
   <!-- 02 Focus -->
   <main class="view focus" id="focus" hidden>
     <div class="focus-inner">
-      <span class="label" id="fLabel">Focus · Session 01</span>
+      <span class="label" id="fLabel">Focus / Session 01</span>
       <div class="big" id="fCountdown" role="timer">25:00</div>
       <div class="progress"><i id="fProgress"></i></div>
       <div class="focus-meta">
@@ -145,7 +145,7 @@
   <!-- 03 Break -->
   <main class="view break-view" id="break" hidden>
     <section class="col stretch">
-      <span class="label" id="bLabel">Stretch 1 of 4 · Shoulders</span>
+      <span class="label" id="bLabel">Stretch 1 of 4 / Shoulders</span>
       <h1 class="stretch-name" id="bName"></h1>
       <div class="cue" id="bCue" aria-live="polite"></div>
       <p class="how" id="bHow"></p>

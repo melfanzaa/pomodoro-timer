@@ -139,9 +139,19 @@ left out of the forest band. Reduced motion: still, cat sitting.
   shadow. Below it: Pause (Space), Break now (B), End session. No
   coach animation here: focus time stays calm.
 - **03 Break** — starts automatically when focus ends (two-tone beep). The
-  three-column break layout, one stretch at a time from the coach's plan; the
-  plan list ticks off (done = struck, now = orange square). Controls: Pause
-  (Space), Next stretch (N), End break.
+  three-column break layout, one stretch at a time from the coach's plan.
+  The timer column is a **typed screenplay page** (the second realistic
+  paper object, a different paper from the focus receipt): white bond paper
+  (`#f5f2ea`, grain), two brass brads in the left margin, typewriter Courier
+  with a slight ink bleed, tilted +0.7°, soft shadow. On it: a scene heading
+  per stretch (`INT. YOUR DESK / SHOULDERS`, page number = stretch number),
+  `BACK TO WORK IN` centred like a character cue, the countdown as the line,
+  `(this stretch 1:12 / rep 1)` as a parenthetical, a dashed ink progress
+  rule, the plan as numbered shots (done = struck, now = underlined with an
+  orange pencil arrow in the margin), the planner note, and `CUT TO: FOCUS.`
+  at the bottom right; at the end the heading reads `THE END`. Portrait
+  screens keep only heading, cue, countdown and rule. Controls stay dark
+  below the page: Pause (Space), Next stretch (N), End break.
 - **Break over** — the robot waves, cue "Back to your desk". The next focus
   does **not** auto-start (the user is away from the desk); `Start focus ↵`
   is the primary action.

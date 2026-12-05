@@ -700,6 +700,8 @@ function renderBreak(dtReal) {
       const st = S.plan.items[i].stretch;
       mountCoach(st);
       setText($('bLabel'), `Stretch ${i + 1} of ${n} / ${st.area}`);
+      setText($('bScene'), `Int. your desk / ${st.area}`);
+      setText($('bPage'), `${i + 1}.`);
       setBar('Break / Stand up', ['Stretch', `${pad(i + 1)}/${pad(n)}`], ['Length', mmss(S.phaseLen)]);
       [...$('bPlan').children].forEach((li, k) => { li.className = k < i ? 'done' : k === i ? 'now' : ''; });
       $('bNext').disabled = i >= n - 1;
@@ -719,7 +721,7 @@ function renderBreak(dtReal) {
     if (!S.paused) S.ct += dtReal;
     const st = S.coach.update(S.ct);
     setText($('bCue'), S.paused ? 'Paused' : S.holding ? 'Stand up first' : st.cue);
-    if (!S.done) setText($('bRep'), `Rep ${st.rep}`);
+    if (!S.done) setText($('bRep'), `rep ${st.rep}`);
   }
 }
 
@@ -732,7 +734,9 @@ function finishBreak() {
   setText($('bCountdown'), '00:00');
   $('bProgress').style.transform = 'scaleX(0)';
   setText($('bStretchLeft'), '0:00');
-  setText($('bRep'), 'Done');
+  setText($('bRep'), 'done');
+  setText($('bScene'), 'Int. your desk / the end');
+  setText($('bPage'), `${S.plan.items.length + 1}.`);
   [...$('bPlan').children].forEach(li => { li.className = 'done'; });
   $('bControls').hidden = true; $('bDoneControls').hidden = false;
   setBar('Break over', ['Session', pad(S.session)], ['Next focus', mmss(S.focusMin * 60)]);

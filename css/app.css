@@ -527,3 +527,66 @@ body:has(#break:not([hidden])):has(.camfloat:not([hidden]):not(.collapsed)) .tim
 }
 .r-thanks { text-align: center; color: var(--ink-2); font-size: 11px; letter-spacing: 0.16em; }
 .focus.paused .receipt-wrap { opacity: 0.75; }
+
+/* ---------- Break: the script page ----------
+   The timer column, typed up as a screenplay page: white bond paper, two
+   brass brads in the margin, typewriter Courier, a scene heading per
+   stretch, the countdown centred like a line of dialogue, the plan as
+   numbered shots (current underlined with an orange pencil arrow, done
+   ones struck through) and a CUT TO: at the bottom right. */
+.script-wrap { filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); transform: rotate(0.7deg); width: 100%; }
+.script {
+  --ink: #1e1c19; --ink-2: #5f5a52;
+  position: relative; color: var(--ink);
+  padding: 26px 28px 22px 52px;
+  font-family: "Courier Prime", "Courier New", Courier, monospace; font-weight: 600;
+  -webkit-font-smoothing: antialiased;
+  text-shadow: 0 0 0.8px rgba(30, 28, 25, 0.45); /* ink bleeding into the paper */
+  background-color: #f5f2ea;
+  background-image:
+    radial-gradient(130% 90% at 50% 30%, rgba(255, 255, 255, 0.4), rgba(110, 95, 70, 0.10)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.28 0 0 0 0 0.22 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  display: flex; flex-direction: column; gap: 14px;
+}
+/* Brass brads in the left margin. */
+.brad { position: absolute; left: 18px; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f3d27a, #b88a2e 55%, #6d4f17);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.brad:nth-of-type(1) { top: 18%; }
+.brad:nth-of-type(2) { bottom: 18%; }
+.s-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.02em; }
+.s-top #bScene { text-decoration: underline; text-underline-offset: 3px; }
+.s-cue { align-self: center; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 6px; }
+.script .countdown {
+  align-self: center; font-family: inherit; font-weight: 700;
+  font-size: clamp(44px, 5.6vw, 112px); letter-spacing: -0.02em; line-height: 1; color: var(--ink);
+}
+.script .s-paren { align-self: center; display: block; font-size: 14px; color: var(--ink-2); text-transform: none; letter-spacing: 0; }
+.script .s-paren .v { color: var(--ink); }
+.script .progress { height: 2px; background: repeating-linear-gradient(90deg, rgba(30, 28, 25, 0.35) 0 6px, transparent 6px 10px); position: relative; margin: 4px 0; }
+.script .progress i { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--ink); transform-origin: left center; }
+.script .stand p { font-size: 13px; color: var(--ink-2); }
+.script .stand .label { color: var(--ink-2); }
+.script .stand.seated #bStandText { color: #c0441a; }
+.script .plan {
+  list-style: none; counter-reset: shot; border-top: 0; padding: 4px 0 0; margin: 0;
+  display: grid; gap: 6px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink);
+}
+.script .plan li { position: relative; display: block; counter-increment: shot; }
+.script .plan li::before { content: counter(shot) ".  "; width: auto; height: auto; border: 0; background: none; }
+.script .plan li.done { color: var(--ink-2); text-decoration: line-through; text-decoration-thickness: 2px; }
+.script .plan li.done::before { background: none; }
+.script .plan li.now { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+/* Orange pencil arrow in the margin next to the current shot. */
+.script .plan li.now::after { content: "→"; position: absolute; left: -26px; top: -1px; color: #d9581c; font-family: "Bradley Hand", "Segoe Print", cursive; font-weight: 700; text-shadow: none; transform: rotate(-8deg); }
+.script .why { color: var(--ink-2); font-size: 12.5px; line-height: 1.5; margin: 0; max-width: none; }
+.s-trans { align-self: flex-end; font-size: 14px; text-transform: uppercase; }
+.timer > .controls { margin-top: 6px; }
+/* Portrait / phones: the page keeps only scene, cue, countdown and progress,
+   so the coach keeps its room (same trimming as before the script page). */
+@media (max-aspect-ratio: 1/1) {
+  .script :is(.plan, .s-paren, .why, .s-trans) { display: none; }
+  .script { padding: 16px 18px 16px 44px; gap: 10px; }
+  .script .countdown { font-size: clamp(40px, 12vw, 96px); }
+  .brad:nth-of-type(1) { top: 22%; } .brad:nth-of-type(2) { bottom: 22%; }
+}

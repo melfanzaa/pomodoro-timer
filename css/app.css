@@ -213,16 +213,28 @@ kbd {
 .check .c-desc { color: var(--dim); font-size: 14px; }
 @media (hover: hover) and (pointer: fine) { .check:hover { background: #111; } }
 
-/* Stand check status on the break screen: tiny mirrored grey camera view + one line. */
-.stand { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
-.stand video {
-  width: 64px; height: 48px; flex: none; object-fit: cover;
-  transform: scaleX(-1); filter: grayscale(1) contrast(1.1);
-  border: 1px solid var(--line-2); background: #000;
+/* Camera views: mirrored, grey, 1px frame; the detected face gets a 1px
+   orange box, so you can see what the check sees. */
+.cam {
+  position: relative; flex: none; overflow: hidden;
+  aspect-ratio: 4 / 3; border: 1px solid var(--line-2); background: #000;
 }
+.cam video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); filter: grayscale(1) contrast(1.1); }
+.cam .facebox { position: absolute; border: 1px solid var(--accent); pointer-events: none; }
+
+/* Camera test on the setup screen. */
+.cam-test { display: flex; align-items: center; gap: 20px; padding: 16px 20px 20px 68px; border-bottom: 1px solid var(--line); }
+.cam-test .cam { width: 200px; }
+.cam-test-side { display: grid; gap: 14px; justify-items: start; }
+.cam-test-side p { font-size: 14px; line-height: 1.5; color: var(--dim); max-width: 46ch; }
+.cam-test-side p b { font-weight: normal; color: var(--fg); }
+
+/* Stand check status on the break screen: small camera view + one line. */
+.stand { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+.stand .cam { width: 96px; }
 .stand p { font-size: 14px; line-height: 1.4; }
 .stand .label { margin-right: 8px; }
-.stand.seated video { border-color: var(--accent); }
+.stand.seated .cam { border-color: var(--accent); }
 .stand.seated #bStandText { color: var(--accent); }
 
 .field-error { color: var(--accent); font-size: 13px; letter-spacing: 0.04em; min-height: 1em; }
@@ -308,6 +320,8 @@ kbd {
   .check .box { grid-area: box; align-self: start; margin-top: 2px; }
   .check .c-name { grid-area: name; }
   .check .c-desc { grid-area: desc; }
+  .cam-test { padding: 12px 12px 18px 56px; flex-wrap: wrap; }
+  .cam-test .cam { width: 160px; }
   .opt { grid-template-columns: 24px 1fr auto; column-gap: 20px; grid-template-areas: "box nums nums" "box name tag" "box desc desc"; row-gap: 6px; padding: 18px 12px; }
   .opt .box { grid-area: box; align-self: start; margin-top: 10px; }
   .opt .nums { grid-area: nums; }

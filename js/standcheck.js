@@ -19,7 +19,7 @@ const StandCheck = (() => {
   const SETTLE_MS = 1200;    // a state must hold this long before it is reported
 
   let detectorP = null, stream = null, video = null, timer = null;
-  let onChange = () => {}, reported = null, candidate = null, since = 0;
+  let onChange = () => {}, onFrame = () => {}, reported = null, candidate = null, since = 0;
 
   function load() {
     detectorP ||= (async () => {
@@ -91,8 +91,11 @@ const StandCheck = (() => {
     if (document.hidden) { candidate = null; return; }
     let det;
     try { det = active.detectForVideo(video, performance.now()); } catch { return; }
-    const w = video.videoWidth;
-    const seated = det.detections.some(d => d.boundingBox.width / w > SEATED_WIDTH);
+    const w = video.videoWidth, h = video.videoHeight;
+    // Biggest face, as fractions of the frame (for drawing a box on the preview).
+    const big = det.detections.map(d => d.boundingBox).sort((a, b) => b.width - a.width)[0];
+    onFrame(big ? { x: big.originX / w, y: big.originY / h, w: big.width / w, h: big.height / h } : null, w / h);
+    const seated = !!big && big.width / w > SEATED_WIDTH;
     const state = seated ? 'seated' : 'standing';
     const now = performance.now();
     if (state !== candidate) { candidate = state; since = now; }
@@ -100,20 +103,30 @@ const StandCheck = (() => {
   }
 
   let active = null;
-  async function start(videoEl, cb) {
+  // cb(state): 'loading' | 'seated' | 'standing' | 'error:<reason>'
+  // frameCb(face | null, aspect): every detection, face as fractions of the frame.
+  async function start(videoEl, cb, frameCb = () => {}) {
     stop();
-    onChange = cb; reported = null; candidate = null;
+    onChange = cb; onFrame = frameCb; reported = null; candidate = null;
     report('loading');
     try {
       if (!supported()) throw Object.assign(new Error('no camera API'), { code: 'unsupported' });
-      const [s, detector] = await Promise.all([openCamera(), load()]);
+      const detectorP = load();
+      const s = await openCamera();
       if (onChange !== cb) { s.getTracks().forEach(t => t.stop()); return; } // stopped meanwhile
-      stream = s; active = detector; video = videoEl;
+      // Show the camera straight away; detection starts once the model is ready.
+      stream = s; video = videoEl;
       video.srcObject = stream;
       await video.play().catch(() => {});
+      const detector = await detectorP;
+      if (onChange !== cb) return;
+      active = detector;
       timer = setInterval(tick, 250);
     } catch (err) {
       if (onChange !== cb) return;
+      // Don't leave the camera on when there's nothing to detect with.
+      stream?.getTracks().forEach(t => t.stop()); stream = null;
+      if (video) { video.srcObject = null; video = null; }
       console.info('[stand check]', err);
       report('error:' + explain(err).short);
     }
@@ -123,7 +136,7 @@ const StandCheck = (() => {
     clearInterval(timer); timer = null;
     stream?.getTracks().forEach(t => t.stop()); stream = null;
     if (video) { video.srcObject = null; video = null; }
-    onChange = () => {}; reported = null;
+    onChange = () => {}; onFrame = () => {}; reported = null; active = null;
   }
 
   return { supported, explain, prime, preload: load, start, stop };

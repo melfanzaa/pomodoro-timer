@@ -71,6 +71,13 @@
         <span class="c-desc" id="standDesc">Break time only counts while you're up. Uses the camera during breaks; video never leaves this device.</span>
       </label>
       <p class="field-error" id="standError" role="alert"></p>
+      <div class="cam-test" id="camTest" hidden>
+        <div class="cam" id="testCamBox"><video id="testCam" muted playsinline aria-hidden="true"></video><i class="facebox" hidden></i></div>
+        <div class="cam-test-side">
+          <p id="camTestText" aria-live="polite"></p>
+          <button class="btn ghost" type="button" id="camTestBtn">Test camera</button>
+        </div>
+      </div>
 
       <div class="setup-foot">
         <p class="label" id="planPreview"></p>
@@ -118,7 +125,7 @@
       <div class="countdown" id="bCountdown" role="timer">05:00</div>
       <div class="progress"><i id="bProgress"></i></div>
       <div class="stand" id="bStand" hidden>
-        <video id="standCam" muted playsinline aria-hidden="true"></video>
+        <div class="cam" id="standCamBox"><video id="standCam" muted playsinline aria-hidden="true"></video><i class="facebox" hidden></i></div>
         <p aria-live="polite"><span class="label">Stand check</span> <span id="bStandText"></span></p>
       </div>
       <div class="timer-meta label">

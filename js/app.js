@@ -178,6 +178,8 @@ function enterSetup() {
   standBox.checked = !!store.standCheck && !standBox.disabled;
   setText($('standError'), '');
   stopStandCheck();
+  $('camTest').hidden = !standBox.checked;
+  setText($('camTestText'), 'Camera off. Test it any time to see what the check sees.');
   setFooter('Phone stays in your pocket. The coach plans every break.', [['↵', 'Start focus']]);
   document.title = 'Pomodoro';
   updatePreview();
@@ -211,10 +213,12 @@ if (!StandCheck.supported()) {
 }
 standBox.addEventListener('change', async () => {
   setText($('standError'), '');
-  if (!standBox.checked) { store.standCheck = false; save(); return; }
+  if (!standBox.checked) { store.standCheck = false; save(); stopCamTest(); $('camTest').hidden = true; return; }
   try {
     await StandCheck.prime(); // permission prompt now, from the click
     store.standCheck = true;
+    $('camTest').hidden = false;
+    startCamTest(); // show what the check sees right away
   } catch (err) {
     standBox.checked = false;
     store.standCheck = false;
@@ -223,6 +227,31 @@ standBox.addEventListener('change', async () => {
   }
   save();
 });
+
+/* Camera test on the setup screen: live view with the face box and what the
+ * check would decide, so you can see it works before a break. */
+let camTesting = false;
+function startCamTest() {
+  camTesting = true;
+  setText($('camTestBtn'), 'Stop camera test');
+  setText($('camTestText'), 'Starting camera…');
+  StandCheck.start($('testCam'), (state) => {
+    const p = $('camTestText');
+    if (state === 'loading') p.innerHTML = 'Starting camera and face detector…';
+    else if (state === 'seated') p.innerHTML = '<b>Face seen: this counts as sitting.</b> During a break the timer waits until you stand up and step back.';
+    else if (state === 'standing') p.innerHTML = '<b>No face close by: this counts as standing.</b> Sit in front of the screen to check that it sees you.';
+    else { p.textContent = `Camera off · ${state.slice(6)}.`; stopCamTest(true); }
+  }, drawFace($('testCamBox')));
+}
+function stopCamTest(keepText) {
+  if (!camTesting) return;
+  camTesting = false;
+  StandCheck.stop();
+  $('testCamBox').querySelector('.facebox').hidden = true;
+  setText($('camTestBtn'), 'Test camera');
+  if (!keepText) setText($('camTestText'), 'Camera off. Test it any time to see what the check sees.');
+}
+$('camTestBtn').addEventListener('click', () => (camTesting ? stopCamTest() : startCamTest()));
 
 /* ---------- Break plan: local first, Claude when the server is there ---------- */
 // Items can have different lengths, so keep cumulative end times for lookups.
@@ -347,10 +376,25 @@ function startStandCheck() {
   S.stand = 'loading';
   S.standGraceUntil = performance.now() + 8000;
   $('bStand').hidden = false;
-  StandCheck.start($('standCam'), (state) => { S.stand = state; });
+  StandCheck.start($('standCam'), (state) => { S.stand = state; }, drawFace($('standCamBox')));
 }
+// Draw the detected face (fractions of the frame) as a box on a mirrored view.
+function drawFace(box) {
+  const fb = box.querySelector('.facebox');
+  return (face, aspect) => {
+    box.style.aspectRatio = String(aspect);
+    fb.hidden = !face;
+    if (!face) return;
+    Object.assign(fb.style, {
+      left: `${(1 - face.x - face.w) * 100}%`, top: `${face.y * 100}%`,
+      width: `${face.w * 100}%`, height: `${face.h * 100}%`,
+    });
+  };
+}
+
 function stopStandCheck() {
   StandCheck.stop();
+  stopCamTest();
   S.stand = null; S.holding = false;
   $('bStand').hidden = true;
   $('bStand').classList.remove('seated');

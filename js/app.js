@@ -195,10 +195,17 @@ const cardsEl = $('cards');
 const cards = [...cardsEl.querySelectorAll('.rcard')];
 const cardIndex = () => Math.max(0, cards.findIndex(c => c.querySelector('input[name="rhythm"]').checked));
 
+// How far a card's centre sits from the strip's centre, in px. Measured from
+// the rendered boxes: offsetLeft is relative to .app, not the strip, which put
+// the wrong card in the middle on wide screens.
+function offCenter(c) {
+  const s = cardsEl.getBoundingClientRect(), r = c.getBoundingClientRect();
+  return (r.left + r.width / 2) - (s.left + cardsEl.clientLeft + cardsEl.clientWidth / 2);
+}
 function centerCard(i, smooth = true) {
   const c = cards[i];
   if (!c) return;
-  const left = c.offsetLeft - (cardsEl.clientWidth - c.offsetWidth) / 2;
+  const left = cardsEl.scrollLeft + offCenter(c);
   cardsEl.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
 }
 function selectCard(i, { scroll = true } = {}) {
@@ -209,10 +216,9 @@ function selectCard(i, { scroll = true } = {}) {
 }
 // Card nearest the middle of the strip.
 function middleCard() {
-  const mid = cardsEl.scrollLeft + cardsEl.clientWidth / 2;
   let best = 0, bestD = Infinity;
   cards.forEach((c, i) => {
-    const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+    const d = Math.abs(offCenter(c));
     if (d < bestD) { bestD = d; best = i; }
   });
   return best;

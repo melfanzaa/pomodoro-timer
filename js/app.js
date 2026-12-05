@@ -269,6 +269,7 @@ function withEnds(plan) {
   return plan;
 }
 
+let noPlanner = false; // set once /api/plan turns out not to exist on this host
 const SOURCE_TEXT = {
   pending: 'asking Claude…',
   claude: 'planned by Claude',
@@ -283,7 +284,7 @@ function showPlan() {
 
 // Served by server.mjs: ask Claude for the plan. From file:// there is no server: stay local.
 async function requestClaudePlan() {
-  if (!/^https?:$/.test(location.protocol)) return;
+  if (!/^https?:$/.test(location.protocol) || noPlanner) return;
   const req = ++S.planReq;
   S.plan.source = 'pending';
   showPlan();
@@ -305,6 +306,12 @@ async function requestClaudePlan() {
       }),
     });
     const body = await res.json().catch(() => ({}));
+    if (res.status === 404 || res.status === 405 || res.status === 501) {
+      // Static hosting (e.g. Vercel without the planner): no Claude here, so
+      // stop asking and plan locally without an error note.
+      noPlanner = true; reason = '';
+      throw new Error('no planner endpoint');
+    }
     if (!res.ok) { reason = res.status === 503 ? 'Claude not connected' : 'Claude plan failed'; throw new Error(body.error || res.status); }
     const items = (body.items || [])
       .map(it => ({ stretch: STRETCHES.find(s => s.id === it.id), dur: Number(it.seconds) }))

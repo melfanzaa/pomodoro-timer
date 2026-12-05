@@ -35,6 +35,16 @@ it worked, or "planned locally · <reason>" when it didn't.
 Open `index.html` straight from disk. Everything works; breaks are planned by
 the local rule-based planner.
 
+## Deploy (static, without Claude)
+
+Any static host works; on Vercel: **Add New → Project**, import this repo,
+Framework Preset **Other**, leave Build Command and Output Directory empty,
+**Deploy**. Every push to `main` redeploys.
+
+The live site plans breaks with the local planner ("planned locally"), and
+the stand-up check works there too (HTTPS allows the camera). Claude planning
+needs `server.mjs`, which only runs locally for now.
+
 ## Notes
 
 - Model: `claude-opus-5-5`, effort low, structured output. Server-side
